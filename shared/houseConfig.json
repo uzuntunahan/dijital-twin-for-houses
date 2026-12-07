@@ -1,0 +1,216 @@
+{
+  "house": {
+    "name": "Akıllı Ev 2+1 Dijital İkiz",
+    "totalAreaM2": 95,
+    "floors": 1
+  },
+  "rooms": [
+    {
+      "id": "living_room",
+      "name": "Salon",
+      "position": [-2.5, 0, -1.5],
+      "size": [5, 2.8, 4.5],
+      "color": "#e8eef5"
+    },
+    {
+      "id": "kitchen",
+      "name": "Mutfak",
+      "position": [2.5, 0, -1.5],
+      "size": [4.5, 2.8, 4.5],
+      "color": "#f4efe6"
+    },
+    {
+      "id": "bedroom",
+      "name": "Yatak Odası",
+      "position": [-2.5, 0, 3.0],
+      "size": [5, 2.8, 4],
+      "color": "#ece9f4"
+    },
+    {
+      "id": "entrance",
+      "name": "Giriş / Antre",
+      "position": [2.5, 0, 3.0],
+      "size": [4.5, 2.8, 4],
+      "color": "#e9f3ee",
+      "hasWallTablet": true
+    }
+  ],
+  "devices": [
+    {
+      "id": "living_light",
+      "roomId": "living_room",
+      "name": "Salon Aydınlatma",
+      "type": "light",
+      "defaultState": true,
+      "defaultValue": 80,
+      "powerWatts": 24,
+      "minRole": "GUEST"
+    },
+    {
+      "id": "living_ac",
+      "roomId": "living_room",
+      "name": "Salon Klima",
+      "type": "ac",
+      "defaultState": false,
+      "defaultValue": 23,
+      "powerWatts": 1200,
+      "minRole": "RESIDENT"
+    },
+    {
+      "id": "kitchen_light",
+      "roomId": "kitchen",
+      "name": "Mutfak Aydınlatma",
+      "type": "light",
+      "defaultState": false,
+      "defaultValue": 100,
+      "powerWatts": 18,
+      "minRole": "GUEST"
+    },
+    {
+      "id": "kitchen_plug",
+      "roomId": "kitchen",
+      "name": "Mutfak Akıllı Priz",
+      "type": "plug",
+      "defaultState": true,
+      "defaultValue": 1,
+      "powerWatts": 450,
+      "minRole": "RESIDENT"
+    },
+    {
+      "id": "bedroom_light",
+      "roomId": "bedroom",
+      "name": "Yatak Odası Aydınlatma",
+      "type": "light",
+      "defaultState": false,
+      "defaultValue": 60,
+      "powerWatts": 15,
+      "minRole": "GUEST"
+    },
+    {
+      "id": "bedroom_ac",
+      "roomId": "bedroom",
+      "name": "Yatak Odası Klima",
+      "type": "ac",
+      "defaultState": false,
+      "defaultValue": 22,
+      "powerWatts": 950,
+      "minRole": "RESIDENT"
+    },
+    {
+      "id": "entrance_light",
+      "roomId": "entrance",
+      "name": "Antre Aydınlatma",
+      "type": "light",
+      "defaultState": true,
+      "defaultValue": 100,
+      "powerWatts": 12,
+      "minRole": "GUEST"
+    },
+    {
+      "id": "entrance_lock",
+      "roomId": "entrance",
+      "name": "Dış Kapı Akıllı Kilit",
+      "type": "door_lock",
+      "defaultState": true,
+      "defaultValue": 1,
+      "powerWatts": 5,
+      "minRole": "ADMIN"
+    }
+  ],
+  "sensors": {
+    "temperature": {
+      "unit": "°C",
+      "normalMin": 19,
+      "normalMax": 26,
+      "highAlertThreshold": 32
+    },
+    "humidity": {
+      "unit": "%",
+      "normalMin": 35,
+      "normalMax": 60,
+      "highAlertThreshold": 75
+    },
+    "power_w": {
+      "unit": "W",
+      "normalMin": 0,
+      "normalMax": 2500,
+      "highAlertThreshold": 3200
+    },
+    "motion": {
+      "unit": "bool",
+      "normalMin": 0,
+      "normalMax": 1
+    },
+    "smoke": {
+      "unit": "ppm",
+      "normalMin": 10,
+      "normalMax": 80,
+      "alarmThreshold": 300
+    }
+  },
+  "gestures": [
+    {
+      "gesture": "OPEN_PALM",
+      "label": "Açık Avuç (Hoş Geldin Modu)",
+      "action": "WELCOME_HOME",
+      "description": "Giriş ve salon ışıklarını açar"
+    },
+    {
+      "gesture": "CLOSED_FIST",
+      "label": "Yumruk (Evden Çıkış Modu)",
+      "action": "ALL_LIGHTS_OFF",
+      "description": "Tüm ışıkları kapatır"
+    },
+    {
+      "gesture": "ONE_FINGER",
+      "label": "1 Parmak",
+      "action": "TOGGLE_DEVICE",
+      "targetDeviceId": "living_light",
+      "description": "Salon ışığını açar/kapatır"
+    },
+    {
+      "gesture": "TWO_FINGERS",
+      "label": "2 Parmak",
+      "action": "TOGGLE_DEVICE",
+      "targetDeviceId": "kitchen_light",
+      "description": "Mutfak ışığını açar/kapatır"
+    },
+    {
+      "gesture": "THREE_FINGERS",
+      "label": "3 Parmak",
+      "action": "TOGGLE_DEVICE",
+      "targetDeviceId": "living_ac",
+      "description": "Salon klimasını açar/kapatır"
+    }
+  ],
+  "voiceCommands": [
+    {
+      "phrase": "ışıkları aç",
+      "action": "ALL_LIGHTS_ON"
+    },
+    {
+      "phrase": "ışıkları kapat",
+      "action": "ALL_LIGHTS_OFF"
+    },
+    {
+      "phrase": "evden çıkıyorum",
+      "action": "AWAY_MODE"
+    },
+    {
+      "phrase": "hoş geldin",
+      "action": "WELCOME_HOME"
+    },
+    {
+      "phrase": "klimayı aç",
+      "action": "TOGGLE_DEVICE",
+      "targetDeviceId": "living_ac",
+      "state": true
+    },
+    {
+      "phrase": "klimayı kapat",
+      "action": "TOGGLE_DEVICE",
+      "targetDeviceId": "living_ac",
+      "state": false
+    }
+  ]
+}
