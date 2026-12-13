@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-13T12:39:41.887Z",
+  "paperReferenceSingleTxGas": 57590,
+  "scenarios": [
+    {
+      "recordCount": 1,
+      "baselineGas": 117121,
+      "baselineAvgPerRecord": 117121,
+      "hybridGas": 49209,
+      "savingsPercent": 57.98
+    },
+    {
+      "recordCount": 20,
+      "baselineGas": 1999940,
+      "baselineAvgPerRecord": 99997,
+      "hybridGas": 49209,
+      "savingsPercent": 97.54
+    },
+    {
+      "recordCount": 50,
+      "baselineGas": 4999862,
+      "baselineAvgPerRecord": 99997,
+      "hybridGas": 49197,
+      "savingsPercent": 99.02
+    },
+    {
+      "recordCount": 100,
+      "baselineGas": 9999700,
+      "baselineAvgPerRecord": 99997,
+      "hybridGas": 49209,
+      "savingsPercent": 99.51
+    }
+  ]
+}

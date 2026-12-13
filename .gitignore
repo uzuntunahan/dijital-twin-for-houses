@@ -23,6 +23,8 @@ npm-debug.log*
 blockchain/cache/
 blockchain/artifacts/
 blockchain/typechain-types/
+blockchain/deployed/
+blockchain/.hardhat-local/
 
 # OS / Editor
 .DS_Store
