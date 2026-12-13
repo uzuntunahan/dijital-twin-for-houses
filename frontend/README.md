@@ -1,10 +1,26 @@
-# Frontend Modülü (Kişi A)
+# Frontend Modülü — 3B Duvar Tableti Kiosk & Temassız MR (Kişi A)
 
-Bu klasör, **Adım 2** itibarıyla React + Vite + Three.js (`@react-three/fiber`) tabanlı **Duvar Tableti 3B Dijital İkiz Kiosk** uygulamasını barındıracaktır.
+Bu modül, `React + Vite + Three.js (@react-three/fiber)` tabanlı akıllı ev dijital ikiz arayüzünü sağlar.
 
-## Planlanan Özellikler
-- `shared/houseConfig.json` dosyasından oda ve cihaz yerleşimlerini okuyarak 2+1 (4 odalı) 3B ev sahnesi oluşturma.
-- Odalara ve cihazlara doğrudan dokunmatik tıklama ile ışık, klima, akıllı priz ve kapı kilidi kontrolü.
-- Canlı sensör grafikleri, duman/sıcaklık anomali uyarıları ve Blockchain doğrulama/tamper bildirimleri.
-- **Temassız Kamera MR Modu:** Islak/kirli el senaryosu için `MediaPipe Hands` ile web kamerası üzerinden el hareketiyle kontrol.
-- **Sesli Komut Bonusu:** Eller doluyken kullanım için tarayıcının dahili `Web Speech API` (tr-TR) desteği.
+## Kurulum ve Çalıştırma
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Tarayıcıda `http://localhost:5173` adresini açın.
+
+## Çift Modlu Çalışma (Live Backend + Demo/Mock)
+- **Canlı Backend Modu:** `http://localhost:3001` üzerinde backend çalışıyorsa otomatik olarak REST ve WebSocket bağlantısı kurar.
+- **Demo / Simülasyon Modu:** Backend henüz açık değilse tarayıcı içi sensör simülatörünü, gerçek `crypto.subtle` SHA-256 batch mühürlemeyi, tamper testini ve RBAC yetki kontrolünü yerel olarak çalıştırır.
+
+## Temassız Etkileşim (Kamera MR & Ses)
+- **Kamera MR (`MediaPipe Hands`):** Eller ıslak veya kirliyken ekrana dokunmadan kontrol:
+  - `Açık Avuç (5 parmak)` → Hoş Geldin Modu (Giriş & Salon ışıkları)
+  - `Yumruk (0 parmak)` → Evden Çıkış (Tüm ışıkları kapat)
+  - `1 Parmak` → Salon ışığı aç/kapa
+  - `2 Parmak` → Mutfak ışığı aç/kapa
+  - `3 Parmak` → Salon kliması aç/kapa
+- **Sesli Komut (`Web Speech API`, `tr-TR`):** Eller doluyken *"ışıkları aç"*, *"ışıkları kapat"*, *"evden çıkıyorum"*, *"hoş geldin"*, *"klimayı aç"*, *"klimayı kapat"* komutlarını tanır.
