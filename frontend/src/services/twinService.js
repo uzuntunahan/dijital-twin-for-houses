@@ -129,14 +129,29 @@ class TwinService {
       clearTimeout(timeout);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const liveData = await res.json();
+      if (this.reconnectTimer) {
+        clearTimeout(this.reconnectTimer);
+        this.reconnectTimer = null;
+      }
       this.applyLiveSnapshot(liveData);
-      await this.refreshBlockchainLogs();
+      await Promise.all([this.refreshBlockchainLogs(), this.refreshMetrics()]);
       this.openWebSocket();
       return;
     } catch {
       clearTimeout(timeout);
       this.startMockSimulator();
+      this.scheduleReconnect();
     }
+  }
+
+  scheduleReconnect() {
+    if (this.reconnectTimer || this.state.mode === 'LIVE') return;
+    this.reconnectTimer = setTimeout(() => {
+      this.reconnectTimer = null;
+      if (this.state.mode !== 'LIVE') {
+        this.connect();
+      }
+    }, 5000);
   }
 
   applyLiveSnapshot(liveData) {
@@ -214,6 +229,7 @@ class TwinService {
       ws.onclose = () => {
         this.ws = null;
         this.startMockSimulator();
+        this.scheduleReconnect();
       };
 
       ws.onerror = () => {
@@ -250,9 +266,18 @@ class TwinService {
 
     if (msg.type === 'DEVICE_CHANGED' && msg.payload?.device) {
       const changed = msg.payload.device;
+      const roomPowerW = msg.payload.roomPowerW;
       this.state = {
         ...this.state,
         devices: this.state.devices.map((d) => (d.id === changed.id ? { ...d, ...changed } : d)),
+        rooms:
+          typeof roomPowerW === 'number'
+            ? this.state.rooms.map((r) =>
+                r.id === changed.roomId
+                  ? { ...r, sensors: { ...r.sensors, power_w: roomPowerW } }
+                  : r
+              )
+            : this.state.rooms,
       };
       this.emit();
       return;
@@ -348,16 +373,43 @@ class TwinService {
       const res = await fetch(`${API_BASE}/api/blockchain/logs`);
       if (!res.ok) return;
       const data = await res.json();
+      const batches = data.batches || [];
+      const latestBatch = batches[0];
       this.state = {
         ...this.state,
-        batches: data.batches || [],
+        batches,
         criticalCommands: data.criticalCommands || [],
         blockchain: {
           ...this.state.blockchain,
           integrityStatus: data.integrityStatus || this.state.blockchain.integrityStatus,
+          ...(latestBatch
+            ? { lastBatchId: latestBatch.batchId, lastBatchTxHash: latestBatch.txHash }
+            : {}),
         },
       };
       this.emit();
+    } catch {
+      // ignore
+    }
+  }
+
+  async refreshMetrics() {
+    if (this.state.mode !== 'LIVE') return;
+    try {
+      const res = await fetch(`${API_BASE}/api/metrics`);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.latency) {
+        this.state = {
+          ...this.state,
+          metrics: {
+            ...this.state.metrics,
+            avgControlMs: data.latency.avgControlMs ?? this.state.metrics.avgControlMs,
+            avgChainCommitMs: data.latency.avgChainCommitMs ?? this.state.metrics.avgChainCommitMs,
+          },
+        };
+        this.emit();
+      }
     } catch {
       // ignore
     }
@@ -386,6 +438,7 @@ class TwinService {
           ),
         };
         this.emit();
+        this.refreshMetrics();
         return data;
       } catch (err) {
         return { ok: false, error: 'NETWORK_ERROR', message: err.message };
@@ -471,6 +524,30 @@ class TwinService {
   }
 
   async triggerScene(action, { role = 'RESIDENT', source = 'TABLET_3D' } = {}) {
+    const labels = {
+      WELCOME_HOME: 'Hoş Geldin Modu: Giriş ve salon ışıkları açıldı.',
+      ALL_LIGHTS_OFF: 'Evden Çıkış Modu: Tüm ışıklar kapatıldı.',
+      ALL_LIGHTS_ON: 'Tüm aydınlatmalar açıldı.',
+      AWAY_MODE: 'Dışarıda Modu: Işıklar ve klimalar kapatıldı.',
+    };
+
+    if (this.state.mode === 'LIVE') {
+      try {
+        const res = await fetch(`${API_BASE}/api/scenes/execute`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action, role, source }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          return { ok: false, message: data.message || 'Sahne çalıştırılamadı.' };
+        }
+        return { ok: true, message: labels[action] || 'Sahne uygulandı.' };
+      } catch (err) {
+        return { ok: false, message: err.message };
+      }
+    }
+
     if (action === 'WELCOME_HOME') {
       await this.controlDevice('entrance_light', { state: true, role, source });
       await this.controlDevice('living_light', { state: true, role, source });
@@ -510,10 +587,14 @@ class TwinService {
 
   async commitBatch() {
     if (this.state.mode === 'LIVE') {
-      const res = await fetch(`${API_BASE}/api/blockchain/commit-batch`, { method: 'POST' });
-      const data = await res.json();
-      await this.refreshBlockchainLogs();
-      return data;
+      try {
+        const res = await fetch(`${API_BASE}/api/blockchain/commit-batch`, { method: 'POST' });
+        const data = await res.json();
+        await Promise.all([this.refreshBlockchainLogs(), this.refreshMetrics()]);
+        return data;
+      } catch (err) {
+        return { ok: false, message: err.message };
+      }
     }
 
     const batchId = this.state.blockchain.lastBatchId + 1;
@@ -548,17 +629,21 @@ class TwinService {
 
   async verifyIntegrity() {
     if (this.state.mode === 'LIVE') {
-      const res = await fetch(`${API_BASE}/api/blockchain/verify`, { method: 'POST' });
-      const data = await res.json();
-      this.state = {
-        ...this.state,
-        blockchain: {
-          ...this.state.blockchain,
-          integrityStatus: data.integrityStatus || (data.tampered ? 'TAMPERED' : 'VERIFIED'),
-        },
-      };
-      this.emit();
-      return data;
+      try {
+        const res = await fetch(`${API_BASE}/api/blockchain/verify`, { method: 'POST' });
+        const data = await res.json();
+        this.state = {
+          ...this.state,
+          blockchain: {
+            ...this.state.blockchain,
+            integrityStatus: data.integrityStatus || (data.tampered ? 'TAMPERED' : 'VERIFIED'),
+          },
+        };
+        this.emit();
+        return data;
+      } catch (err) {
+        return { ok: false, tampered: false, message: err.message };
+      }
     }
 
     if (this.state.batches.length === 0) {
@@ -591,12 +676,18 @@ class TwinService {
 
   async simulateTamper() {
     if (this.state.mode === 'LIVE') {
-      const res = await fetch(`${API_BASE}/api/demo/tamper`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ batchId: this.state.blockchain.lastBatchId }),
-      });
-      return res.json();
+      try {
+        const res = await fetch(`${API_BASE}/api/demo/tamper`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            batchId: this.state.blockchain.lastBatchId || undefined,
+          }),
+        });
+        return await res.json();
+      } catch (err) {
+        return { ok: false, message: err.message };
+      }
     }
 
     if (this.state.batches.length === 0) {
@@ -620,7 +711,20 @@ class TwinService {
     };
   }
 
-  triggerSmokeTest(roomId = 'kitchen') {
+  async triggerSmokeTest(roomId = 'kitchen') {
+    if (this.state.mode === 'LIVE') {
+      try {
+        const res = await fetch(`${API_BASE}/api/demo/smoke`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ roomId }),
+        });
+        return await res.json();
+      } catch {
+        // fallback to local preview alert below
+      }
+    }
+
     const updatedRooms = this.state.rooms.map((r) =>
       r.id === roomId
         ? { ...r, sensors: { ...r.sensors, smoke: 420 } }
@@ -638,9 +742,21 @@ class TwinService {
       alerts: [alert, ...this.state.alerts.filter((a) => a.roomId !== roomId)].slice(0, 8),
     };
     this.emit();
+    return { ok: true };
   }
 
-  clearAlerts() {
+  async clearAlerts() {
+    if (this.state.mode === 'LIVE') {
+      try {
+        const res = await fetch(`${API_BASE}/api/demo/restore`, { method: 'POST' });
+        const data = await res.json();
+        await this.refreshBlockchainLogs();
+        return data;
+      } catch {
+        // fallback below
+      }
+    }
+
     const updatedRooms = this.state.rooms.map((r) => ({
       ...r,
       sensors: { ...r.sensors, smoke: 20 },
@@ -649,12 +765,18 @@ class TwinService {
       ...this.state,
       rooms: updatedRooms,
       alerts: [],
+      blockchain: {
+        ...this.state.blockchain,
+        integrityStatus: 'VERIFIED',
+      },
     };
     this.emit();
+    return { ok: true, integrityStatus: 'VERIFIED' };
   }
 
   disconnect() {
     if (this.simTimer) clearInterval(this.simTimer);
+    if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
     if (this.ws) this.ws.close();
   }
 }

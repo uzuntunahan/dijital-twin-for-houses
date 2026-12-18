@@ -93,6 +93,7 @@ export default function ControlSidebar({
   onCommitBatch,
   onVerifyIntegrity,
   onSimulateTamper,
+  onRestoreIntegrity,
   onTriggerSmokeTest,
   onClearAlerts,
   benchmarkResults,
@@ -102,7 +103,7 @@ export default function ControlSidebar({
     ? state.devices.filter((d) => d.roomId === selectedRoomId)
     : state.devices;
 
-  const totalPower = state.rooms.reduce((s, r) => s + (r.sensors?.power_w || 0), 0);
+  const totalPower = Math.round(state.rooms.reduce((s, r) => s + (r.sensors?.power_w || 0), 0));
   const maxRoomPower = Math.max(...state.rooms.map((r) => r.sensors?.power_w || 0), 100);
   const isTampered = state.blockchain.integrityStatus === 'TAMPERED';
   const header = SECTION_META[activeSection] || SECTION_META.rooms;
@@ -159,7 +160,7 @@ export default function ControlSidebar({
                   <div className="metric-label">
                     <Zap size={12} /> Oda Gücü
                   </div>
-                  <div className="metric-value">{activeRoom.sensors?.power_w ?? 0} W</div>
+                  <div className="metric-value">{Math.round(activeRoom.sensors?.power_w ?? 0)} W</div>
                 </div>
                 <div className="metric-box">
                   <div className="metric-label">
@@ -268,7 +269,7 @@ export default function ControlSidebar({
             <div className="surface-card">
               <div className="section-label">Oda Bazlı Güç Dağılımı</div>
               {state.rooms.map((room) => {
-                const pw = room.sensors?.power_w || 0;
+                const pw = Math.round(room.sensors?.power_w || 0);
                 const pct = Math.min(100, Math.round((pw / maxRoomPower) * 100));
                 return (
                   <div key={room.id} className="room-bar-row">
@@ -344,6 +345,11 @@ export default function ControlSidebar({
               <button className="flat-btn danger" onClick={onSimulateTamper}>
                 2. Demo: Veriyi Manipüle Et (Tamper)
               </button>
+              {isTampered && onRestoreIntegrity && (
+                <button className="flat-btn" onClick={onRestoreIntegrity}>
+                  Orijinal Veriyi Geri Yükle (Sıfırla)
+                </button>
+              )}
             </div>
 
             {benchmarkResults?.scenarios && (

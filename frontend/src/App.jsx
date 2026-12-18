@@ -81,10 +81,16 @@ export default function App() {
         return;
       }
 
-      addToast(
-        `${device.name} ${!device.state ? 'açıldı' : 'kapatıldı'} (${res.latencyMs ?? 8} ms)`,
-        'success'
-      );
+      const actionText =
+        device.type === 'door_lock'
+          ? !device.state
+            ? 'kilitlendi'
+            : 'kilidi açıldı'
+          : !device.state
+          ? 'açıldı'
+          : 'kapatıldı';
+
+      addToast(`${device.name} ${actionText} (${res.latencyMs ?? 8} ms)`, 'success');
     },
     [addToast, role]
   );
@@ -174,11 +180,18 @@ export default function App() {
 
   const handleSimulateTamper = async () => {
     const res = await twinService.simulateTamper();
-    addToast(res.message, 'info');
+    addToast(res.message || 'Off-chain veri manipüle edildi.', 'info');
+  };
+
+  const handleRestoreIntegrity = async () => {
+    const res = await twinService.clearAlerts();
+    if (res.ok) {
+      addToast('Orijinal off-chain veriler geri yüklendi ve bütünlük doğrulandı.', 'success');
+    }
   };
 
   const isTampered = state.blockchain.integrityStatus === 'TAMPERED';
-  const totalPower = state.rooms.reduce((s, r) => s + (r.sensors?.power_w || 0), 0);
+  const totalPower = Math.round(state.rooms.reduce((s, r) => s + (r.sensors?.power_w || 0), 0));
 
   return (
     <div className="tablet-frame">
@@ -349,6 +362,7 @@ export default function App() {
         onCommitBatch={handleCommitBatch}
         onVerifyIntegrity={handleVerifyIntegrity}
         onSimulateTamper={handleSimulateTamper}
+        onRestoreIntegrity={handleRestoreIntegrity}
         onTriggerSmokeTest={() => {
           twinService.triggerSmokeTest('kitchen');
           addToast('Mutfak duman alarmı tetiklendi (420 ppm).', 'error');
