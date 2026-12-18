@@ -1,10 +1,22 @@
-# Backend & IoT Modülü (Kişi B)
+# Backend & IoT Modülü (`Express + WebSocket + node:sqlite + ethers.js`)
 
-Bu klasör, **Adım 2** itibarıyla hafif **Node.js (Express + ws + yerleşik node:sqlite)** tabanlı IoT ve otomasyon sunucusunu barındıracaktır.
+Bu modül, ağır VMware ESXi sanallaştırması yerine düşük bellek tüketen hafif bir **Node.js** süreci üzerinde çalışan IoT sensör simülatörü, otomasyon kural motoru, yerel `SQLite` (`node:sqlite`) veritabanı ve `SmartBuildingTwin.sol` blokzincir köprüsünü barındırır.
 
-## Planlanan Özellikler
-- `shared/houseConfig.json` ile uyumlu gerçek zamanlı IoT sensör simülatörü (sıcaklık, nem, güç tüketimi W, hareket, duman ppm).
-- Enerji tasarrufu ve güvenlik için kural motoru (ör. hareket yoksa ışığı kapat, duman > 300 ppm ise alarm üret).
-- Off-chain sensör ve komut geçmişi için yerel `SQLite` (`node:sqlite`) veritabanı.
-- `blockchain/` modülü ile `ethers.js` üzerinden konuşarak batch SHA-256 hash kaydı, kritik komut loglama ve tamper (veri manipülasyonu) doğrulama.
-- `docs/DATA_CONTRACT.md` sözleşmesine uygun REST API ve WebSocket sunucusu.
+## Özellikler
+- **Gerçek Zamanlı IoT Simülatörü:** `shared/houseConfig.json` içerisindeki 4 oda ve 8 cihaz için her 2 saniyede bir fiziksel duruma duyarlı sıcaklık, nem, güç tüketimi (`W`), hareket ve duman (`ppm`) verisi üretir.
+- **Otomasyon ve Güvenlik Kural Motoru:**
+  - Duman `> 300 ppm` olduğunda `CRITICAL` alarm üretir, yangın güvenliği için odadaki akıllı prizi otomatik kapatır ve aksiyonu blokzincire kaydeder.
+  - Yüksek sıcaklık (`>= 32 °C`) uyarısı ve uzun süre hareketsiz kalan odalarda enerji tasarrufu için otomatik aydınlatma kapatma kuralı çalıştırır.
+- **Çift Katmanlı RBAC & Akıllı Kontrat Köprüsü:** Cihaz yetkilerini (`GUEST`, `RESIDENT`, `ADMIN`) hem REST katmanında hem de `SmartBuildingTwin.sol` akıllı kontratı üzerinde doğrular. Ayrı bir `hardhat node` terminali açık değilse otomatik olarak gömülü EVM üzerinde kontratı ayağa kaldırır.
+- **Hibrit SHA-256 Mühürleme & Tamper Tespiti:** Sensör verilerini `SQLite` içinde saklar, 20 kayıtta bir kanonik SHA-256 özetini blokzincire mühürler ve `/api/blockchain/verify` çağrısında off-chain veri manipülasyonunu tespit eder.
+
+## Kurulum ve Çalıştırma
+
+```powershell
+cd backend
+npm install
+npm test
+npm start
+```
+
+Sunucu varsayılan olarak `http://localhost:3001` (REST) ve `ws://localhost:3001` (WebSocket) adreslerinde çalışır.

@@ -1,0 +1,16 @@
+{
+  "name": "smart-building-twin-backend",
+  "version": "1.0.0",
+  "description": "Lightweight Node.js IoT Simulator, Rule Engine, SQLite & Hybrid Blockchain Bridge",
+  "private": true,
+  "scripts": {
+    "start": "node --no-warnings src/server.js",
+    "test": "node --no-warnings test/backend.test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "ethers": "^6.13.4",
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  }
+}
