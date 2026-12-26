@@ -548,10 +548,12 @@ class TwinService {
 
   async triggerScene(action, { role = 'RESIDENT', source = 'TABLET_3D' } = {}) {
     const labels = {
-      WELCOME_HOME: 'Hoş Geldin Modu: Giriş ve salon ışıkları açıldı.',
+      WELCOME_HOME: 'Hoş Geldin Modu: Antre, koridor, salon ışıkları ve perde açıldı.',
       ALL_LIGHTS_OFF: 'Evden Çıkış Modu: Tüm ışıklar kapatıldı.',
       ALL_LIGHTS_ON: 'Tüm aydınlatmalar açıldı.',
-      AWAY_MODE: 'Dışarıda Modu: Işıklar ve klimalar kapatıldı.',
+      ALL_CURTAINS_ON: 'Tüm akıllı perdeler açıldı.',
+      ALL_CURTAINS_OFF: 'Tüm akıllı perdeler kapatıldı.',
+      AWAY_MODE: 'Dışarıda Modu: Işıklar, klimalar ve perdeler kapatıldı.',
     };
 
     if (this.state.mode === 'LIVE') {
@@ -575,7 +577,17 @@ class TwinService {
       await this.controlDevice('entrance_light', { state: true, role, source });
       await this.controlDevice('hallway_light', { state: true, role, source });
       await this.controlDevice('living_light', { state: true, role, source });
-      return { ok: true, message: 'Hoş Geldin Modu: Antre, koridor ve salon ışıkları açıldı.' };
+      await this.controlDevice('living_curtain', { state: true, value: 100, role, source });
+      return { ok: true, message: labels.WELCOME_HOME };
+    }
+
+    if (action === 'ALL_CURTAINS_ON' || action === 'ALL_CURTAINS_OFF') {
+      const targetState = action === 'ALL_CURTAINS_ON';
+      const curtains = this.state.devices.filter((d) => d.type === 'curtain');
+      for (const c of curtains) {
+        await this.controlDevice(c.id, { state: targetState, value: targetState ? 100 : 0, role, source });
+      }
+      return { ok: true, message: labels[action] };
     }
 
     if (action === 'ALL_LIGHTS_OFF') {
@@ -596,14 +608,14 @@ class TwinService {
 
     if (action === 'AWAY_MODE') {
       for (const d of this.state.devices) {
-        if (d.type === 'light' || d.type === 'ac') {
-          await this.controlDevice(d.id, { state: false, role, source });
+        if (d.type === 'light' || d.type === 'ac' || d.type === 'curtain') {
+          await this.controlDevice(d.id, { state: false, value: 0, role, source });
         }
       }
       if (role === 'ADMIN') {
         await this.controlDevice('entrance_lock', { state: true, role, source });
       }
-      return { ok: true, message: 'Dışarıda Modu: Işıklar ve klimalar kapatıldı.' };
+      return { ok: true, message: labels.AWAY_MODE };
     }
 
     return { ok: false, message: 'Bilinmeyen sahne komutu.' };

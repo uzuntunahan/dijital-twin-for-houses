@@ -47,7 +47,7 @@ test("Smart Home Backend E2E: REST, WebSocket, RBAC, Rule Engine & Hybrid Blockc
 
   assert.equal(firstSnapshot.type, "STATE_SNAPSHOT");
   assert.equal(firstSnapshot.payload.rooms.length, 9);
-  assert.equal(firstSnapshot.payload.devices.length, 15);
+  assert.equal(firstSnapshot.payload.devices.length, 18);
   assert.equal(firstSnapshot.payload.blockchain.integrityStatus, "VERIFIED");
 
   // 2. GUEST can control living_light
@@ -92,7 +92,7 @@ test("Smart Home Backend E2E: REST, WebSocket, RBAC, Rule Engine & Hybrid Blockc
     "Critical ADMIN command must record on-chain txHash"
   );
 
-  // 4. MR Gesture / Voice Scene execution
+  // 4. MR Gesture / Voice Scene execution & smart curtain control
   const sceneRes = await api("POST", "/api/scenes/execute", {
     action: "WELCOME_HOME",
     role: "RESIDENT",
@@ -100,6 +100,29 @@ test("Smart Home Backend E2E: REST, WebSocket, RBAC, Rule Engine & Hybrid Blockc
   });
   assert.equal(sceneRes.status, 200);
   assert.equal(sceneRes.json.ok, true);
+
+  const curtainToggle = await api("POST", "/api/devices/living_curtain/control", {
+    state: false,
+    value: 0,
+    role: "GUEST",
+    source: "TABLET_3D",
+  });
+  assert.equal(curtainToggle.status, 200);
+  assert.equal(curtainToggle.json.device.state, false);
+
+  const curtainsCloseScene = await api("POST", "/api/scenes/execute", {
+    action: "ALL_CURTAINS_OFF",
+    role: "RESIDENT",
+    source: "VOICE_CMD",
+  });
+  assert.equal(curtainsCloseScene.status, 200);
+  const afterCurtains = await api("GET", "/api/state");
+  assert.ok(
+    afterCurtains.json.devices
+      .filter((d) => d.type === "curtain")
+      .every((d) => d.state === false),
+    "ALL_CURTAINS_OFF must close every curtain"
+  );
 
   // 5. Smoke Anomaly Rule: smoke > 300 ppm triggers CRITICAL alert & shuts off kitchen_plug automatically
   const smokeRes = await api("POST", "/api/demo/smoke", { roomId: "kitchen" });

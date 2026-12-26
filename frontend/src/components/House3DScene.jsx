@@ -14,28 +14,58 @@ const CAMERA_PRESETS = {
 const WALL_HEIGHT = 1.85;
 const WALL_THICK = 0.14;
 
-function CameraRig({ presetKey }) {
+function CameraRig({ presetKey, selectedRoomId, rooms }) {
   const { camera } = useThree();
   const controlsRef = useRef();
+  const roomsRef = useRef(rooms);
+  roomsRef.current = rooms;
+
   const desiredPos = useRef(new THREE.Vector3(...CAMERA_PRESETS.isometric.pos));
   const desiredTarget = useRef(new THREE.Vector3(...CAMERA_PRESETS.isometric.target));
   const animating = useRef(false);
+  const prevSelectionRef = useRef({ presetKey, selectedRoomId });
 
   useEffect(() => {
+    const prev = prevSelectionRef.current;
+    if (prev.presetKey === presetKey && prev.selectedRoomId === selectedRoomId) {
+      return;
+    }
+    prevSelectionRef.current = { presetKey, selectedRoomId };
+
+    if (selectedRoomId) {
+      const targetRoom = roomsRef.current.find((r) => r.id === selectedRoomId);
+      if (targetRoom) {
+        const [rx, , rz] = targetRoom.position;
+        const [rw, , rd] = targetRoom.size;
+        const span = Math.max(rw, rd);
+        desiredTarget.current.set(rx, 0.55, rz);
+        desiredPos.current.set(
+          rx + span * 0.95 + 1.4,
+          Math.max(4.6, span * 0.85 + 1.6),
+          rz + span * 1.05 + 1.6
+        );
+        animating.current = true;
+        return;
+      }
+    }
+
     const preset = CAMERA_PRESETS[presetKey];
     if (!preset) return;
     desiredPos.current.set(...preset.pos);
     desiredTarget.current.set(...preset.target);
     animating.current = true;
-  }, [presetKey]);
+  }, [presetKey, selectedRoomId]);
 
   useFrame((_, delta) => {
     if (!animating.current || !controlsRef.current) return;
-    const step = Math.min(1, delta * 4.5);
+    const step = Math.min(1, delta * 4.2);
     camera.position.lerp(desiredPos.current, step);
     controlsRef.current.target.lerp(desiredTarget.current, step);
     controlsRef.current.update();
-    if (camera.position.distanceTo(desiredPos.current) < 0.08) {
+    if (
+      camera.position.distanceTo(desiredPos.current) < 0.08 &&
+      controlsRef.current.target.distanceTo(desiredTarget.current) < 0.08
+    ) {
       animating.current = false;
     }
   });
@@ -46,7 +76,7 @@ function CameraRig({ presetKey }) {
       makeDefault
       enableDamping
       dampingFactor={0.08}
-      minDistance={6}
+      minDistance={5.5}
       maxDistance={28}
       maxPolarAngle={Math.PI / 2 - 0.08}
       onStart={() => {
@@ -208,6 +238,78 @@ function SegmentedWall({ length, openings = [], position, rotationY = 0, wallCol
           </group>
         );
       })}
+    </group>
+  );
+}
+
+function AnimatedCurtain({ device, room, onToggle, onHover }) {
+  const leftRef = useRef();
+  const rightRef = useRef();
+  const ratioRef = useRef(device.state ? Math.max(0.15, (device.value || 100) / 100) : 0);
+  const [rx, , rz] = room.position;
+  const [rw, , rd] = room.size;
+
+  // Position curtains right inside each room's primary window opening
+  let pos = [rx, 1.24, rz - rd / 2 + 0.19];
+  let rotY = 0;
+  let span = 1.65;
+  if (room.id === 'living_room') {
+    pos = [rx - rw / 2 + 0.19, 1.24, rz + 0.2];
+    rotY = Math.PI / 2;
+    span = 2.26;
+  } else if (room.id === 'study_room') {
+    pos = [rx, 1.24, rz - rd / 2 + 0.19];
+    rotY = 0;
+    span = 1.46;
+  }
+
+  const targetOpen = device.state ? Math.max(0.15, Math.min(1, (device.value || 100) / 100)) : 0;
+
+  useFrame((_, delta) => {
+    ratioRef.current = THREE.MathUtils.lerp(ratioRef.current, targetOpen, Math.min(1, delta * 6));
+    const r = ratioRef.current;
+    // Closed (r=0): each panel spans half the window meeting in the center
+    // Open (r=1): each panel gathers cleanly to ~14% of span at the outer edge
+    const panelW = span * (0.5 - r * 0.36);
+    const offset = span / 2 - panelW / 2;
+    if (leftRef.current) {
+      leftRef.current.scale.x = panelW;
+      leftRef.current.position.x = -offset;
+    }
+    if (rightRef.current) {
+      rightRef.current.scale.x = panelW;
+      rightRef.current.position.x = offset;
+    }
+  });
+
+  return (
+    <group
+      position={pos}
+      rotation={[0, rotY, 0]}
+      onClick={(e) => {
+        e.stopPropagation();
+        onToggle(device);
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        onHover(true);
+      }}
+      onPointerOut={() => onHover(false)}
+    >
+      {/* Curtain rail */}
+      <mesh position={[0, 0.56, 0]}>
+        <boxGeometry args={[span + 0.18, 0.045, 0.055]} />
+        <meshStandardMaterial color="#3f3f46" metalness={0.55} roughness={0.35} />
+      </mesh>
+      {/* Left & Right linen panels */}
+      <mesh ref={leftRef} position={[-span * 0.25, 0, 0.02]} castShadow>
+        <boxGeometry args={[1, 1.08, 0.045]} />
+        <meshStandardMaterial color={device.state ? '#e7e2d8' : '#cfc7b9'} roughness={0.92} />
+      </mesh>
+      <mesh ref={rightRef} position={[span * 0.25, 0, 0.02]} castShadow>
+        <boxGeometry args={[1, 1.08, 0.045]} />
+        <meshStandardMaterial color={device.state ? '#e7e2d8' : '#cfc7b9'} roughness={0.92} />
+      </mesh>
     </group>
   );
 }
@@ -404,6 +506,17 @@ function DeviceFixture({ device, room, onToggle }) {
           />
         </mesh>
       </group>
+    );
+  }
+
+  if (device.type === 'curtain') {
+    return (
+      <AnimatedCurtain
+        device={device}
+        room={room}
+        onToggle={onToggle}
+        onHover={setHovered}
+      />
     );
   }
 
@@ -765,6 +878,17 @@ function RoomFurniture({ room }) {
     );
   }
 
+  if (device.type === 'curtain') {
+    return (
+      <AnimatedCurtain
+        device={device}
+        room={room}
+        onToggle={onToggle}
+        onHover={setHovered}
+      />
+    );
+  }
+
   return null;
 }
 
@@ -860,7 +984,9 @@ function RoomUnit({ room, devices, selectedRoomId, onSelectRoom, onToggleDevice,
 
       {/* Minimal Architectural Floating Room Tag */}
       <Html position={[rx, 2.25, rz]} center distanceFactor={17}>
-        <div className={`room-pill-3d ${isSmokeAlarm ? 'alarm' : ''}`}>
+        <div
+          className={`room-pill-3d ${isSmokeAlarm ? 'alarm' : isSelected ? 'selected' : ''}`}
+        >
           <span>{room.shortName || room.name}</span>
           <span className="room-pill-temp">
             {isSmokeAlarm
@@ -888,16 +1014,19 @@ export default function House3DScene({
 }) {
   const [presetKey, setPresetKey] = useState('isometric');
   const isDark = theme === 'dark';
+  const selectedRoom = selectedRoomId
+    ? rooms.find((r) => r.id === selectedRoomId) || null
+    : null;
 
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative' }}>
       {alerts.length > 0 && (
         <div className="alert-strip">
-          <AlertTriangle size={16} />
+          <AlertTriangle size={18} />
           <span>{alerts[0].message}</span>
           <button
-            className="hud-btn danger"
-            style={{ padding: '4px 9px', fontSize: 11 }}
+            type="button"
+            className="alert-reset-btn"
             onClick={onClearAlerts}
           >
             Sıfırla
@@ -907,23 +1036,27 @@ export default function House3DScene({
 
       <div className="stage-footer">
         <div className="scene-bar">
-          <button className="scene-pill-btn" onClick={() => onQuickScene('WELCOME_HOME')}>
-            <Home size={14} /> Hoş Geldin
+          <button type="button" className="scene-pill-btn" onClick={() => onQuickScene('WELCOME_HOME')}>
+            <Home size={16} /> Hoş geldin
           </button>
-          <button className="scene-pill-btn" onClick={() => onQuickScene('ALL_LIGHTS_OFF')}>
-            <LightbulbOff size={14} /> Işıkları Kapat
+          <button type="button" className="scene-pill-btn" onClick={() => onQuickScene('ALL_LIGHTS_OFF')}>
+            <LightbulbOff size={16} /> Işıkları kapat
           </button>
-          <button className="scene-pill-btn" onClick={() => onQuickScene('AWAY_MODE')}>
-            <DoorOpen size={14} /> Evden Çıkış
+          <button type="button" className="scene-pill-btn" onClick={() => onQuickScene('AWAY_MODE')}>
+            <DoorOpen size={16} /> Evden çıkış
           </button>
         </div>
 
         <div className="camera-bar">
           {Object.entries(CAMERA_PRESETS).map(([key, item]) => (
             <button
+              type="button"
               key={key}
-              className={`scene-pill-btn ${presetKey === key ? 'active' : ''}`}
-              onClick={() => setPresetKey(key)}
+              className={`scene-pill-btn ${!selectedRoom && presetKey === key ? 'active' : ''}`}
+              onClick={() => {
+                onSelectRoom(null);
+                setPresetKey(key);
+              }}
             >
               {item.label}
             </button>
@@ -931,16 +1064,22 @@ export default function House3DScene({
         </div>
       </div>
 
-      <Canvas shadows camera={{ position: [11.5, 11.2, 13.8], fov: 39 }}>
-        <color attach="background" args={[isDark ? '#141413' : '#eceae4']} />
+      <Canvas
+        shadows
+        camera={{ position: [11.5, 11.2, 13.8], fov: 39 }}
+        onPointerMissed={() => {
+          if (selectedRoomId) onSelectRoom(null);
+        }}
+      >
+        <color attach="background" args={[isDark ? '#101215' : '#eceff3']} />
         <hemisphereLight
-          skyColor={isDark ? '#3f3f46' : '#ffffff'}
-          groundColor={isDark ? '#18181b' : '#d6d3cd'}
-          intensity={isDark ? 0.55 : 0.8}
+          skyColor={isDark ? '#3f4550' : '#ffffff'}
+          groundColor={isDark ? '#14171c' : '#d5dbe3'}
+          intensity={isDark ? 0.58 : 0.84}
         />
         <directionalLight
           position={[11, 17, 12]}
-          intensity={isDark ? 0.88 : 1.12}
+          intensity={isDark ? 0.9 : 1.15}
           castShadow
           shadow-mapSize={[2048, 2048]}
           shadow-camera-left={-12}
@@ -949,10 +1088,19 @@ export default function House3DScene({
           shadow-camera-bottom={-12}
         />
 
-        {/* Ground Plinth Slab */}
-        <mesh position={[-0.2, -0.1, 1.1]} receiveShadow>
+        {/* Ground Plinth Slab (clean click unfocuses without affecting drag/orbit) */}
+        <mesh
+          position={[-0.2, -0.1, 1.1]}
+          receiveShadow
+          onClick={(e) => {
+            if (e.delta <= 5 && selectedRoomId) {
+              e.stopPropagation();
+              onSelectRoom(null);
+            }
+          }}
+        >
           <boxGeometry args={[12.8, 0.14, 13.4]} />
-          <meshStandardMaterial color={isDark ? '#1d1d1b' : '#e2dfd7'} roughness={0.92} />
+          <meshStandardMaterial color={isDark ? '#191d22' : '#dfe4ec'} roughness={0.92} />
         </mesh>
 
         {/* West Courtyard Garden Bed nestled in the asymmetric recess */}
@@ -997,7 +1145,7 @@ export default function House3DScene({
           />
         ))}
 
-        <CameraRig presetKey={presetKey} />
+        <CameraRig presetKey={presetKey} selectedRoomId={selectedRoomId} rooms={rooms} />
       </Canvas>
     </div>
   );

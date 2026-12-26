@@ -299,6 +299,36 @@
       "defaultValue": 80,
       "powerWatts": 14,
       "minRole": "GUEST"
+    },
+    {
+      "id": "living_curtain",
+      "roomId": "living_room",
+      "name": "Salon Akıllı Perde",
+      "type": "curtain",
+      "defaultState": true,
+      "defaultValue": 100,
+      "powerWatts": 18,
+      "minRole": "GUEST"
+    },
+    {
+      "id": "master_curtain",
+      "roomId": "master_bedroom",
+      "name": "Ebeveyn Akıllı Perde",
+      "type": "curtain",
+      "defaultState": false,
+      "defaultValue": 0,
+      "powerWatts": 16,
+      "minRole": "RESIDENT"
+    },
+    {
+      "id": "study_curtain",
+      "roomId": "study_room",
+      "name": "Çalışma Odası Perde",
+      "type": "curtain",
+      "defaultState": true,
+      "defaultValue": 100,
+      "powerWatts": 15,
+      "minRole": "GUEST"
     }
   ],
   "sensors": {
@@ -413,6 +443,14 @@
       "action": "TOGGLE_DEVICE",
       "targetDeviceId": "bathroom_fan",
       "state": true
+    },
+    {
+      "phrase": "perdeleri aç",
+      "action": "ALL_CURTAINS_ON"
+    },
+    {
+      "phrase": "perdeleri kapat",
+      "action": "ALL_CURTAINS_OFF"
     }
   ]
 }

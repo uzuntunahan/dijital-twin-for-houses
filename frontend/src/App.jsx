@@ -1,12 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   CheckCircle2,
-  Flame,
+  Clock,
   Hand,
   Home,
   LayoutGrid,
   Mic,
-  MicOff,
   Moon,
   ShieldAlert,
   ShieldCheck,
@@ -17,6 +16,7 @@ import { twinService } from './services/twinService';
 import House3DScene from './components/House3DScene';
 import ControlSidebar from './components/ControlSidebar';
 import CameraMROverlay from './components/CameraMROverlay';
+import VoiceCommandBar from './components/VoiceCommandBar';
 import { useVoiceControl } from './hooks/useVoiceControl';
 
 const houseConfig = twinService.getHouseConfig();
@@ -28,28 +28,37 @@ const ROLE_LABELS = [
   { key: 'ADMIN', label: 'Yönetici' },
 ];
 
+function getClockTheme() {
+  const hour = new Date().getHours();
+  return hour >= 7 && hour < 20 ? 'light' : 'dark';
+}
+
 export default function App() {
   const [state, setState] = useState(() => twinService.getState());
   const [role, setRole] = useState('RESIDENT');
-  const [theme, setTheme] = useState('light');
+  const [themeMode, setThemeMode] = useState('auto'); // 'auto' | 'light' | 'dark'
+  const [clockTheme, setClockTheme] = useState(() => getClockTheme());
   const [activeSection, setActiveSection] = useState('rooms');
   const [selectedRoomId, setSelectedRoomId] = useState(null);
   const [mrOpen, setMrOpen] = useState(false);
+  const [voiceOpen, setVoiceOpen] = useState(false);
   const [clock, setClock] = useState(() =>
     new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
   );
   const [toasts, setToasts] = useState([]);
 
+  const resolvedTheme = themeMode === 'auto' ? clockTheme : themeMode;
+
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
+    document.documentElement.dataset.theme = resolvedTheme;
+  }, [resolvedTheme]);
 
   const addToast = useCallback((message, type = 'info') => {
     const id = `${Date.now()}-${Math.random()}`;
     setToasts((prev) => [...prev, { id, message, type }].slice(-4));
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3600);
+    }, 3400);
   }, []);
 
   useEffect(() => {
@@ -57,7 +66,9 @@ export default function App() {
     twinService.connect();
 
     const timer = setInterval(() => {
-      setClock(new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }));
+      const now = new Date();
+      setClock(now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }));
+      setClockTheme(now.getHours() >= 7 && now.getHours() < 20 ? 'light' : 'dark');
     }, 1000);
 
     return () => {
@@ -66,6 +77,18 @@ export default function App() {
       twinService.disconnect();
     };
   }, []);
+
+  const cycleThemeMode = () => {
+    const next = themeMode === 'auto' ? 'light' : themeMode === 'light' ? 'dark' : 'auto';
+    setThemeMode(next);
+    const label =
+      next === 'auto'
+        ? `Otomatik tema (saate göre ${getClockTheme() === 'light' ? 'açık' : 'koyu'})`
+        : next === 'light'
+        ? 'Açık tema seçildi'
+        : 'Koyu tema seçildi';
+    addToast(label, 'info');
+  };
 
   const handleToggleDevice = useCallback(
     async (device, source = 'TABLET_3D') => {
@@ -77,7 +100,7 @@ export default function App() {
       });
 
       if (!res.ok) {
-        addToast(res.message || 'Yetkisiz işlem.', 'error');
+        addToast(res.message || 'Bu işlem için yetkiniz yetersiz.', 'error');
         return;
       }
 
@@ -90,7 +113,7 @@ export default function App() {
           ? 'açıldı'
           : 'kapatıldı';
 
-      addToast(`${device.name} ${actionText} (${res.latencyMs ?? 8} ms)`, 'success');
+      addToast(`${device.name} ${actionText}`, 'success');
     },
     [addToast, role]
   );
@@ -139,7 +162,7 @@ export default function App() {
   const handleVoiceMatched = useCallback(
     async (cmd, rawText) => {
       if (!cmd) {
-        addToast(`Ses algılandı: "${rawText}" (eşleşen komut yok)`, 'info');
+        addToast(`"${rawText}" için eşleşen komut bulunamadı.`, 'info');
         return;
       }
       if (cmd.action === 'TOGGLE_DEVICE' && cmd.targetDeviceId) {
@@ -161,10 +184,20 @@ export default function App() {
 
   const voice = useVoiceControl(houseConfig.voiceCommands, handleVoiceMatched);
 
+  const handleOpenVoice = () => {
+    const nextOpen = !voiceOpen;
+    setVoiceOpen(nextOpen);
+    if (!nextOpen && voice.listening) {
+      voice.stopListening();
+    } else if (nextOpen && voice.supported && !voice.listening) {
+      voice.startListening();
+    }
+  };
+
   const handleCommitBatch = async () => {
     const res = await twinService.commitBatch();
     if (res.ok) {
-      addToast(`Batch #${res.batchId} (${res.recordCount} kayıt) zincire mühürlendi.`, 'success');
+      addToast(`Batch #${res.batchId} (${res.recordCount} kayıt) mühürlendi.`, 'success');
     }
   };
 
@@ -172,121 +205,126 @@ export default function App() {
     const res = await twinService.verifyIntegrity();
     addToast(
       res.tampered
-        ? `UYARI: Batch #${res.checkedBatchId} verisinde manipülasyon tespit edildi.`
-        : `Doğrulandı: Batch #${res.checkedBatchId} off-chain ve on-chain hash eşleşti.`,
+        ? `Batch #${res.checkedBatchId} verisinde müdahale tespit edildi.`
+        : `Batch #${res.checkedBatchId} bütünlüğü doğrulandı.`,
       res.tampered ? 'error' : 'success'
     );
   };
 
   const handleSimulateTamper = async () => {
     const res = await twinService.simulateTamper();
-    addToast(res.message || 'Off-chain veri manipüle edildi.', 'info');
+    addToast(res.message || 'Zincir dışı kayıt değiştirildi.', 'info');
   };
 
   const handleRestoreIntegrity = async () => {
     const res = await twinService.clearAlerts();
     if (res.ok) {
-      addToast('Orijinal off-chain veriler geri yüklendi ve bütünlük doğrulandı.', 'success');
+      addToast('Orijinal veriler geri yüklendi ve doğrulandı.', 'success');
     }
   };
 
   const isTampered = state.blockchain.integrityStatus === 'TAMPERED';
   const totalPower = Math.round(state.rooms.reduce((s, r) => s + (r.sensors?.power_w || 0), 0));
 
+  const ThemeIcon = themeMode === 'auto' ? Clock : themeMode === 'light' ? Sun : Moon;
+  const themeLabel = themeMode === 'auto' ? 'Oto' : themeMode === 'light' ? 'Açık' : 'Koyu';
+
   return (
     <div className="tablet-frame">
-      {/* Left Slim Wall-Panel Navigation Rail */}
-      <nav className="nav-rail" aria-label="Panel Gezintisi">
+      {/* Left Large-Touch Wall-Kiosk Rail (Bottom Dock on Mobile) */}
+      <nav className="nav-rail" aria-label="Ana menü">
         <div className="rail-top">
           <div className="rail-mark" title={houseConfig.house.name}>
-            <Home size={18} strokeWidth={2} />
+            <Home size={20} strokeWidth={2} />
           </div>
 
           <button
+            type="button"
             className={`rail-btn ${activeSection === 'rooms' ? 'active' : ''}`}
             onClick={() => setActiveSection('rooms')}
-            title="Oda ve Cihaz Kontrolü"
           >
-            <LayoutGrid size={19} strokeWidth={1.8} />
+            <LayoutGrid size={21} strokeWidth={1.9} />
+            <span>Odalar</span>
           </button>
 
           <button
+            type="button"
             className={`rail-btn ${activeSection === 'energy' ? 'active' : ''}`}
             onClick={() => setActiveSection('energy')}
-            title="Enerji ve Güvenlik İzleme"
           >
-            <Zap size={19} strokeWidth={1.8} />
+            <Zap size={21} strokeWidth={1.9} />
+            <span>Enerji</span>
           </button>
 
           <button
+            type="button"
             className={`rail-btn ${activeSection === 'blockchain' ? 'active' : ''}`}
             onClick={() => setActiveSection('blockchain')}
-            title="Hibrit Blokzincir Denetimi"
           >
-            <ShieldCheck size={19} strokeWidth={1.8} />
+            <ShieldCheck size={21} strokeWidth={1.9} />
+            <span>Zincir</span>
           </button>
 
           <div className="rail-divider" />
 
           <button
-            className="rail-btn"
+            type="button"
+            className={`rail-btn ${mrOpen ? 'active' : ''}`}
             onClick={() => setMrOpen(true)}
-            title="Kamera MR (Temassız El Hareketi)"
           >
-            <Hand size={19} strokeWidth={1.8} />
+            <Hand size={21} strokeWidth={1.9} />
+            <span>Kamera</span>
           </button>
 
           <button
-            className={`rail-btn ${voice.listening ? 'voice-live' : ''}`}
-            onClick={() => {
-              if (!voice.supported) {
-                addToast('Tarayıcı Web Speech API desteklemiyor (Chrome/Edge kullanın).', 'error');
-                return;
-              }
-              voice.startListening();
-            }}
-            title="Türkçe Sesli Komut"
+            type="button"
+            className={`rail-btn ${voice.listening ? 'is-live' : voiceOpen ? 'active' : ''}`}
+            onClick={handleOpenVoice}
           >
-            {voice.listening ? <Mic size={19} strokeWidth={1.8} /> : <MicOff size={19} strokeWidth={1.8} />}
+            <Mic size={21} strokeWidth={1.9} />
+            <span>Sesli</span>
           </button>
         </div>
 
         <div className="rail-bottom">
           <button
+            type="button"
             className="rail-btn"
-            onClick={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
-            title={theme === 'light' ? 'Gece Moduna Geç' : 'Gündüz Moduna Geç'}
+            onClick={cycleThemeMode}
+            title="Tema modunu değiştir (Otomatik / Açık / Koyu)"
           >
-            {theme === 'light' ? <Moon size={18} strokeWidth={1.8} /> : <Sun size={18} strokeWidth={1.8} />}
+            <ThemeIcon size={20} strokeWidth={1.9} />
+            <span>{themeLabel}</span>
           </button>
 
-          <div
-            className={`conn-dot ${state.mode === 'LIVE' ? 'live' : ''}`}
-            title={state.mode === 'LIVE' ? 'Canlı Backend Bağlı' : 'Yerel Demo Simülasyonu'}
-          />
+          <div className="conn-status">
+            <span className={`conn-dot ${state.mode === 'LIVE' ? 'live' : ''}`} />
+            <span>{state.mode === 'LIVE' ? 'Canlı' : 'Demo'}</span>
+          </div>
         </div>
       </nav>
 
-      {/* Center 3D Architectural Maquette Stage */}
+      {/* Center 3D Architectural Stage */}
       <main className="stage-area">
-        <div className="stage-header">
+        <header className="stage-header">
           <div className="stage-clock-card">
             <div className="clock-time">{clock}</div>
             <div className="clock-meta">
-              {houseConfig.house.name} · {totalPower} W ·{' '}
-              {state.mode === 'LIVE' ? 'Canlı Sistem' : 'Demo Simülasyonu'}
+              <span>{houseConfig.house.type || houseConfig.house.name}</span>
+              <span>{totalPower} W</span>
             </div>
           </div>
 
           <div className="stage-actions">
-            <div className="segmented-control" role="group" aria-label="RBAC Rolü">
+            <div className="segmented-control" role="group" aria-label="Kullanıcı rolü">
               {ROLE_LABELS.map((item) => (
                 <button
+                  type="button"
                   key={item.key}
                   className={`seg-btn ${role === item.key ? 'active' : ''}`}
                   onClick={() => {
                     setRole(item.key);
-                    addToast(`Aktif rol: ${item.label} (${item.key})`, 'info');
+                    addToast(`Aktif rol: ${item.label}`, 'info');
                   }}
                 >
                   {item.label}
@@ -295,44 +333,15 @@ export default function App() {
             </div>
 
             <button
+              type="button"
               className={`status-chip ${isTampered ? 'tampered' : 'verified'}`}
               onClick={() => setActiveSection('blockchain')}
-              style={{ cursor: 'pointer' }}
             >
-              {isTampered ? <ShieldAlert size={14} /> : <CheckCircle2 size={14} />}
-              {state.blockchain.integrityStatus}
-            </button>
-
-            <button className="hud-btn" onClick={() => setMrOpen(true)}>
-              <Hand size={14} /> Kamera MR
-            </button>
-
-            <button
-              className={`hud-btn ${voice.listening ? 'active-voice' : ''}`}
-              onClick={() => {
-                if (!voice.supported) {
-                  addToast('Tarayıcı Web Speech API desteklemiyor (Chrome/Edge kullanın).', 'error');
-                  return;
-                }
-                voice.startListening();
-              }}
-            >
-              {voice.listening ? <Mic size={14} /> : <MicOff size={14} />}
-              {voice.listening ? 'Dinleniyor' : 'Sesli'}
-            </button>
-
-            <button
-              className="hud-btn danger"
-              onClick={() => {
-                twinService.triggerSmokeTest('kitchen');
-                addToast('Mutfak duman alarmı tetiklendi (420 ppm).', 'error');
-              }}
-              title="Duman alarmı simülasyonunu tetikler"
-            >
-              <Flame size={14} /> Duman Testi
+              {isTampered ? <ShieldAlert size={16} /> : <CheckCircle2 size={16} />}
+              {isTampered ? 'Müdahale' : 'Doğrulandı'}
             </button>
           </div>
-        </div>
+        </header>
 
         <House3DScene
           rooms={state.rooms}
@@ -346,11 +355,11 @@ export default function App() {
             twinService.clearAlerts();
             addToast('Alarmlar temizlendi.', 'info');
           }}
-          theme={theme}
+          theme={resolvedTheme}
         />
       </main>
 
-      {/* Right Matte Inspector Panel */}
+      {/* Right Touch Control Panel */}
       <ControlSidebar
         activeSection={activeSection}
         state={state}
@@ -369,7 +378,7 @@ export default function App() {
         }}
         onTriggerHumidityTest={() => {
           twinService.triggerHumidityTest('bathroom');
-          addToast('Banyo nem eşiği aşıldı (%82) — tahliye fanı başlatıldı.', 'info');
+          addToast('Banyo nem eşiği aşıldı (%82), tahliye fanı başlatıldı.', 'info');
         }}
         onClearAlerts={() => {
           twinService.clearAlerts();
@@ -378,8 +387,23 @@ export default function App() {
         benchmarkResults={benchmarkResults}
       />
 
+      {/* Slide-Up Voice Command Drawer */}
+      <VoiceCommandBar
+        isOpen={voiceOpen}
+        onClose={() => {
+          if (voice.listening) voice.stopListening();
+          setVoiceOpen(false);
+        }}
+        supported={voice.supported}
+        listening={voice.listening}
+        lastTranscript={voice.lastTranscript}
+        voiceCommands={houseConfig.voiceCommands}
+        onToggleListen={voice.startListening}
+        onRunCommand={handleVoiceMatched}
+      />
+
       {/* Toast Notifications */}
-      <div className="toast-stack">
+      <div className="toast-stack" role="status" aria-live="polite">
         {toasts.map((t) => (
           <div key={t.id} className={`toast ${t.type}`}>
             {t.message}
@@ -387,7 +411,7 @@ export default function App() {
         ))}
       </div>
 
-      {/* Touchless Camera MR Modal */}
+      {/* Touchless Camera MR Overlay */}
       <CameraMROverlay
         isOpen={mrOpen}
         onClose={() => setMrOpen(false)}

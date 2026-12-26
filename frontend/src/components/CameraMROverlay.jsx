@@ -221,8 +221,8 @@ export default function CameraMROverlay({
               <div className="inspector-sub">{status}</div>
             </div>
           </div>
-          <button className="flat-btn" onClick={onClose}>
-            <X size={15} /> Kapat
+          <button type="button" className="voice-close-btn" onClick={onClose}>
+            <X size={18} /> Kapat
           </button>
         </div>
 
@@ -263,11 +263,11 @@ export default function CameraMROverlay({
               </div>
 
               <div className="mr-progress-wrap">
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
+                <div className="mr-progress-text">
                   <span>
                     {activeGestureMeta
                       ? `Algılanan: ${activeGestureMeta.label}`
-                      : 'Kameraya 0, 1, 2, 3 veya 5 parmak gösterin (0.8 sn sabit tutun)'}
+                      : 'Kameraya 0, 1, 2, 3 veya 5 parmak gösterin (0,8 sn sabit tutun)'}
                   </span>
                   <span>%{holdProgress}</span>
                 </div>
@@ -279,23 +279,20 @@ export default function CameraMROverlay({
           </div>
 
           <div className="mr-side">
-            <div className="section-label">El Hareketi Komutları</div>
+            <div className="section-label">El hareketi komutları</div>
             <div className="inspector-sub" style={{ marginBottom: 4 }}>
-              Mutfakta veya elleriniz ıslak/kirliyken dokunmadan kontrol sağlar. Test etmek için
-              kartlara da tıklayabilirsiniz:
+              Elleriniz ıslak veya kirliyken ekrana dokunmadan kontrol sağlar. Test etmek için
+              kartlara da dokunabilirsiniz.
             </div>
             {gestures.map((g) => (
               <button
+                type="button"
                 key={g.gesture}
                 className={`gesture-btn ${detectedGesture === g.gesture ? 'detected' : ''}`}
                 onClick={() => onTriggerGesture(g.gesture)}
               >
-                <div style={{ fontWeight: 700, fontSize: 12.5, color: 'var(--ink-primary)' }}>
-                  {g.label}
-                </div>
-                <div style={{ fontSize: 11.5, color: 'var(--ink-muted)', marginTop: 2 }}>
-                  {g.description}
-                </div>
+                <div className="gesture-title">{g.label}</div>
+                <div className="gesture-desc">{g.description}</div>
               </button>
             ))}
           </div>

@@ -232,12 +232,14 @@ function createTwinEngine({
         ? value
         : device.value;
 
-    if (device.type === "light") {
+    if (device.type === "light" || device.type === "curtain") {
       if (!nextState) {
         nextValue = 0;
       } else if (nextValue <= 0) {
         const cfgDev = (houseConfig.devices || []).find((d) => d.id === device.id);
-        nextValue = cfgDev ? cfgDev.defaultValue : 80;
+        nextValue = cfgDev && cfgDev.defaultValue > 0 ? cfgDev.defaultValue : (device.type === "curtain" ? 100 : 80);
+      } else {
+        nextValue = clamp(nextValue, 0, 100);
       }
     } else if (device.type === "ac") {
       nextValue = clamp(nextValue || 23, 16, 30);
@@ -349,10 +351,23 @@ function createTwinEngine({
       });
       updatedDevices.push(res.device);
     } else if (action === "WELCOME_HOME") {
-      for (const id of ["entrance_light", "hallway_light", "living_light"]) {
+      for (const id of ["entrance_light", "hallway_light", "living_light", "living_curtain"]) {
         if (devicesById.has(id)) {
           const res = await controlDevice(id, {
             state: true,
+            role,
+            actor,
+            source,
+          });
+          updatedDevices.push(res.device);
+        }
+      }
+    } else if (action === "ALL_CURTAINS_OFF" || action === "ALL_CURTAINS_ON") {
+      const targetState = action === "ALL_CURTAINS_ON";
+      for (const dev of devicesById.values()) {
+        if (dev.type === "curtain" && dev.state !== targetState) {
+          const res = await controlDevice(dev.id, {
+            state: targetState,
             role,
             actor,
             source,

@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Activity,
   AlertTriangle,
+  Blinds,
   CheckCircle2,
   Droplets,
   Fan,
@@ -17,23 +18,30 @@ import {
 } from 'lucide-react';
 
 function DeviceIcon({ device }) {
-  if (device.type === 'light') return <Lightbulb size={17} strokeWidth={1.85} />;
-  if (device.type === 'ac') return <Wind size={17} strokeWidth={1.85} />;
-  if (device.type === 'fan') return <Fan size={17} strokeWidth={1.85} />;
-  if (device.type === 'plug') return <Plug size={17} strokeWidth={1.85} />;
+  if (device.type === 'light') return <Lightbulb size={19} strokeWidth={1.9} />;
+  if (device.type === 'curtain') return <Blinds size={19} strokeWidth={1.9} />;
+  if (device.type === 'ac') return <Wind size={19} strokeWidth={1.9} />;
+  if (device.type === 'fan') return <Fan size={19} strokeWidth={1.9} />;
+  if (device.type === 'plug') return <Plug size={19} strokeWidth={1.9} />;
   return device.state ? (
-    <Lock size={17} strokeWidth={1.85} />
+    <Lock size={19} strokeWidth={1.9} />
   ) : (
-    <Unlock size={17} strokeWidth={1.85} />
+    <Unlock size={19} strokeWidth={1.9} />
   );
 }
 
 function getTileClass(device) {
   if (!device.state) return 'device-tile';
-  if (device.type === 'light') return 'device-tile active-light';
+  if (device.type === 'light' || device.type === 'curtain') return 'device-tile active-light';
   if (device.type === 'ac' || device.type === 'fan') return 'device-tile active-ac';
   return 'device-tile active-secure';
 }
+
+const ROLE_TEXT = {
+  GUEST: 'Misafir',
+  RESIDENT: 'Sakin',
+  ADMIN: 'Yönetici',
+};
 
 function PowerAreaChart({ history }) {
   if (!history || history.length < 2) {
@@ -42,8 +50,8 @@ function PowerAreaChart({ history }) {
 
   const values = history.map((h) => h.power);
   const max = Math.max(...values, 150);
-  const width = 310;
-  const height = 86;
+  const width = 340;
+  const height = 90;
 
   const coords = values.map((val, i) => {
     const x = (i / (values.length - 1)) * width;
@@ -55,12 +63,12 @@ function PowerAreaChart({ history }) {
   const area = `0,${height} ${polyline} ${width},${height}`;
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} style={{ width: '100%', height: 92 }}>
+    <svg viewBox={`0 0 ${width} ${height}`} style={{ width: '100%', height: 96 }}>
       <polygon points={area} fill="currentColor" opacity="0.08" />
       <polyline
         fill="none"
         stroke="currentColor"
-        strokeWidth="2.2"
+        strokeWidth="2.4"
         strokeLinecap="round"
         strokeLinejoin="round"
         points={polyline}
@@ -71,16 +79,16 @@ function PowerAreaChart({ history }) {
 
 const SECTION_META = {
   rooms: {
-    title: 'Oda ve Cihaz Kontrolü',
-    sub: 'Dokunarak cihazları yönetin veya oda seçin',
+    title: 'Oda ve cihaz kontrolü',
+    sub: 'Bir oda seçtiğinizde 3B kamera o odaya odaklanır',
   },
   energy: {
-    title: 'Enerji ve Güvenlik İzleme',
-    sub: 'Anlık tüketim, gecikme ve sensör alarmları',
+    title: 'Enerji ve güvenlik',
+    sub: 'Anlık tüketim, gecikme ve otomatik güvenlik kuralları',
   },
   blockchain: {
-    title: 'Hibrit Blokzincir Denetimi',
-    sub: 'Off-chain SQLite + On-chain SHA-256 doğrulama',
+    title: 'Blokzincir bütünlük denetimi',
+    sub: 'Zincir dışı SQLite ve zincir içi SHA-256 doğrulama',
   },
 };
 
@@ -114,24 +122,24 @@ export default function ControlSidebar({
   return (
     <aside className="inspector-panel">
       <div className="inspector-header">
-        <div>
-          <div className="inspector-title">{header.title}</div>
-          <div className="inspector-sub">{header.sub}</div>
-        </div>
+        <div className="inspector-title">{header.title}</div>
+        <div className="inspector-sub">{header.sub}</div>
       </div>
 
       <div className="inspector-body">
         {activeSection === 'rooms' && (
           <>
-            <div className="room-chips">
+            <div className="room-strip" role="tablist" aria-label="Odalar">
               <button
+                type="button"
                 className={`chip-btn ${!selectedRoomId ? 'active' : ''}`}
                 onClick={() => onSelectRoom(null)}
               >
-                Tüm Ev
+                Tüm ev
               </button>
               {state.rooms.map((room) => (
                 <button
+                  type="button"
                   key={room.id}
                   className={`chip-btn ${selectedRoomId === room.id ? 'active' : ''}`}
                   onClick={() => onSelectRoom(room.id)}
@@ -145,7 +153,7 @@ export default function ControlSidebar({
               <div className="metric-strip">
                 <div className="metric-box">
                   <div className="metric-label">
-                    <Thermometer size={12} /> {activeRoom.name} Sıcaklık
+                    <Thermometer size={14} /> {activeRoom.shortName || activeRoom.name} sıcaklık
                   </div>
                   <div className="metric-value">
                     {activeRoom.sensors?.temperature?.toFixed(1)} °C
@@ -153,27 +161,22 @@ export default function ControlSidebar({
                 </div>
                 <div className="metric-box">
                   <div className="metric-label">
-                    <Droplets size={12} /> Nem & Hareket
+                    <Droplets size={14} /> Nem oranı
                   </div>
-                  <div className="metric-value">
-                    %{activeRoom.sensors?.humidity} · {activeRoom.sensors?.motion ? 'Var' : 'Yok'}
-                  </div>
+                  <div className="metric-value">%{activeRoom.sensors?.humidity}</div>
                 </div>
                 <div className="metric-box">
                   <div className="metric-label">
-                    <Zap size={12} /> Oda Gücü
+                    <Zap size={14} /> Anlık güç
                   </div>
                   <div className="metric-value">{Math.round(activeRoom.sensors?.power_w ?? 0)} W</div>
                 </div>
                 <div className="metric-box">
                   <div className="metric-label">
-                    <Flame size={12} /> Duman Sensörü
+                    <Flame size={14} /> Duman sensörü
                   </div>
                   <div
-                    className="metric-value"
-                    style={{
-                      color: (activeRoom.sensors?.smoke || 0) > 300 ? 'var(--danger-ink)' : undefined,
-                    }}
+                    className={`metric-value ${(activeRoom.sensors?.smoke || 0) > 300 ? 'danger' : ''}`}
                   >
                     {activeRoom.sensors?.smoke ?? 20} ppm
                   </div>
@@ -183,7 +186,7 @@ export default function ControlSidebar({
 
             <div className="section-label">
               <span>Cihazlar ({filteredDevices.length})</span>
-              <span>Rol: {role}</span>
+              <span className="section-meta">Yetki: {ROLE_TEXT[role] || role}</span>
             </div>
 
             <div className="tile-grid">
@@ -205,7 +208,9 @@ export default function ControlSidebar({
                     <div className="tile-icon">
                       <DeviceIcon device={device} />
                     </div>
-                    <span className="tile-role-tag">{device.minRole}</span>
+                    {device.minRole !== 'GUEST' && (
+                      <span className="tile-role-tag">{ROLE_TEXT[device.minRole] || device.minRole}</span>
+                    )}
                   </div>
 
                   <div>
@@ -214,37 +219,45 @@ export default function ControlSidebar({
                       {device.type === 'door_lock'
                         ? device.state
                           ? 'Kilitli'
-                          : 'Kilit Açık'
+                          : 'Kilit açık'
+                        : device.type === 'curtain'
+                        ? device.state
+                          ? `Açık, %${device.value}`
+                          : 'Kapalı'
                         : device.state
-                        ? `${device.powerWatts} W · Açık`
+                        ? `Açık, ${device.powerWatts} W`
                         : 'Kapalı'}
                     </div>
                   </div>
 
-                  {device.type === 'light' && device.state && (
-                    <input
-                      type="range"
-                      className="tile-slider"
-                      min={20}
-                      max={100}
-                      value={device.value}
-                      onClick={(e) => e.stopPropagation()}
-                      onChange={(e) => onUpdateDeviceValue(device, Number(e.target.value))}
-                      aria-label={`${device.name} parlaklık`}
-                    />
+                  {(device.type === 'light' || device.type === 'curtain') && device.state && (
+                    <div className="slider-wrap" onClick={(e) => e.stopPropagation()}>
+                      <input
+                        type="range"
+                        className="tile-slider"
+                        min={device.type === 'curtain' ? 10 : 20}
+                        max={100}
+                        value={device.value}
+                        onChange={(e) => onUpdateDeviceValue(device, Number(e.target.value))}
+                        aria-label={`${device.name} ${device.type === 'curtain' ? 'açıklık' : 'parlaklık'}`}
+                      />
+                      <span className="slider-val">%{device.value}</span>
+                    </div>
                   )}
 
                   {device.type === 'ac' && device.state && (
-                    <input
-                      type="range"
-                      className="tile-slider"
-                      min={16}
-                      max={30}
-                      value={device.value}
-                      onClick={(e) => e.stopPropagation()}
-                      onChange={(e) => onUpdateDeviceValue(device, Number(e.target.value))}
-                      aria-label={`${device.name} sıcaklık`}
-                    />
+                    <div className="slider-wrap" onClick={(e) => e.stopPropagation()}>
+                      <input
+                        type="range"
+                        className="tile-slider"
+                        min={16}
+                        max={30}
+                        value={device.value}
+                        onChange={(e) => onUpdateDeviceValue(device, Number(e.target.value))}
+                        aria-label={`${device.name} sıcaklık`}
+                      />
+                      <span className="slider-val">{device.value}°</span>
+                    </div>
                   )}
                 </div>
               ))}
@@ -257,27 +270,28 @@ export default function ControlSidebar({
             <div className="surface-card">
               <div className="section-label">
                 <span>
-                  <Activity size={12} style={{ verticalAlign: 'middle' }} /> Anlık Ev Tüketimi
+                  <Activity size={14} style={{ verticalAlign: 'middle', marginRight: 6 }} />
+                  Toplam ev tüketimi
                 </span>
-                <span style={{ fontSize: 15, color: 'var(--ink-primary)' }}>{totalPower} W</span>
+                <span style={{ fontSize: 18, color: 'var(--ink-primary)' }}>{totalPower} W</span>
               </div>
               <div style={{ color: 'var(--ink-primary)' }}>
                 <PowerAreaChart history={state.powerHistory} />
               </div>
               <div className="inspector-sub">
-                Ortalama komut tepki süresi: <strong>{state.metrics.avgControlMs} ms</strong>
+                Ortalama komut gecikmesi: <strong>{state.metrics.avgControlMs} ms</strong>
               </div>
             </div>
 
             <div className="surface-card">
-              <div className="section-label">Oda Bazlı Güç Dağılımı</div>
+              <div className="section-label">Oda bazlı güç dağılımı</div>
               {state.rooms.map((room) => {
                 const pw = Math.round(room.sensors?.power_w || 0);
                 const pct = Math.min(100, Math.round((pw / maxRoomPower) * 100));
                 return (
                   <div key={room.id} className="room-bar-row">
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ fontWeight: 600 }}>{room.name}</span>
+                      <span style={{ fontWeight: 600 }}>{room.shortName || room.name}</span>
                       <span style={{ fontVariantNumeric: 'tabular-nums', color: 'var(--ink-muted)' }}>
                         {pw} W
                       </span>
@@ -291,34 +305,31 @@ export default function ControlSidebar({
             </div>
 
             <div className="surface-card">
-              <div className="section-label">Anomali ve Otomasyon Simülasyonu</div>
+              <div className="section-label">Otomasyon ve güvenlik testleri</div>
               <div className="btn-row">
-                <button className="flat-btn danger" onClick={onTriggerSmokeTest}>
-                  <Flame size={14} /> Duman Testi
+                <button type="button" className="flat-btn danger" onClick={onTriggerSmokeTest}>
+                  <Flame size={16} /> Duman testi
                 </button>
-                <button className="flat-btn" onClick={onTriggerHumidityTest}>
-                  <Droplets size={14} /> Nem Testi (%82)
+                <button type="button" className="flat-btn" onClick={onTriggerHumidityTest}>
+                  <Droplets size={16} /> Nem testi (%82)
                 </button>
               </div>
-              <button className="flat-btn" onClick={onClearAlerts}>
-                Alarmları Sıfırla ve Geri Yükle
+              <button type="button" className="flat-btn" onClick={onClearAlerts}>
+                Alarmları sıfırla ve geri yükle
               </button>
             </div>
 
-            <div className="section-label">Aktif Alarmlar ({state.alerts.length})</div>
+            <div className="section-label">Aktif alarmlar ({state.alerts.length})</div>
             {state.alerts.length === 0 ? (
-              <div className="log-card">Tüm oda sensörleri normal çalışma aralığında.</div>
+              <div className="log-card">Tüm oda sensörleri normal aralıkta.</div>
             ) : (
               state.alerts.map((al) => (
-                <div
-                  key={al.alertId}
-                  className="log-card"
-                  style={{ borderColor: 'var(--danger-border)', background: 'var(--danger-fill)' }}
-                >
-                  <strong style={{ color: 'var(--danger-ink)' }}>
-                    <AlertTriangle size={12} style={{ verticalAlign: 'middle' }} /> {al.severity}
+                <div key={al.alertId} className="log-card alert">
+                  <strong>
+                    <AlertTriangle size={13} style={{ verticalAlign: 'middle', marginRight: 5 }} />
+                    {al.severity === 'CRITICAL' ? 'Kritik alarm' : 'Uyarı'}
                   </strong>
-                  <span style={{ color: 'var(--danger-ink)' }}>{al.message}</span>
+                  <span>{al.message}</span>
                 </div>
               ))
             )}
@@ -329,10 +340,10 @@ export default function ControlSidebar({
           <>
             <div className="surface-card">
               <div className="section-label">
-                <span>Bütünlük Durumu</span>
-                <span className={`status-chip ${isTampered ? 'tampered' : 'verified'}`} style={{ padding: '4px 9px' }}>
+                <span>Bütünlük durumu</span>
+                <span className={`status-chip compact ${isTampered ? 'tampered' : 'verified'}`}>
                   {isTampered ? <ShieldAlert size={13} /> : <CheckCircle2 size={13} />}
-                  {state.blockchain.integrityStatus}
+                  {isTampered ? 'Müdahale tespit edildi' : 'Doğrulandı'}
                 </span>
               </div>
               <div className="inspector-sub">
@@ -341,32 +352,32 @@ export default function ControlSidebar({
               <div className="mono-text">{state.blockchain.contractAddress}</div>
 
               <div className="btn-row">
-                <button className="flat-btn primary" onClick={onCommitBatch}>
-                  1. Batch Mühürle
+                <button type="button" className="flat-btn primary" onClick={onCommitBatch}>
+                  Batch mühürle
                 </button>
-                <button className="flat-btn" onClick={onVerifyIntegrity}>
-                  3. Doğrula
+                <button type="button" className="flat-btn" onClick={onVerifyIntegrity}>
+                  Bütünlüğü doğrula
                 </button>
               </div>
-              <button className="flat-btn danger" onClick={onSimulateTamper}>
-                2. Demo: Veriyi Manipüle Et (Tamper)
+              <button type="button" className="flat-btn danger" onClick={onSimulateTamper}>
+                Veriyi manipüle et (test)
               </button>
               {isTampered && onRestoreIntegrity && (
-                <button className="flat-btn" onClick={onRestoreIntegrity}>
-                  Orijinal Veriyi Geri Yükle (Sıfırla)
+                <button type="button" className="flat-btn" onClick={onRestoreIntegrity}>
+                  Orijinal veriyi geri yükle
                 </button>
               )}
             </div>
 
             {benchmarkResults?.scenarios && (
               <div className="surface-card">
-                <div className="section-label">Gas Tasarrufu (Baz Makale Kıyası)</div>
+                <div className="section-label">Gas tasarrufu karşılaştırması</div>
                 <table className="data-table">
                   <thead>
                     <tr>
                       <th>Kayıt</th>
-                      <th>Baz (String)</th>
-                      <th>Hibrit (Hash)</th>
+                      <th>Ham string</th>
+                      <th>Hibrit hash</th>
                       <th>Tasarruf</th>
                     </tr>
                   </thead>
@@ -376,9 +387,7 @@ export default function ControlSidebar({
                         <td>{row.recordCount}</td>
                         <td>{row.baselineGas.toLocaleString('tr-TR')}</td>
                         <td>{row.hybridGas.toLocaleString('tr-TR')}</td>
-                        <td style={{ color: 'var(--secure-ink)', fontWeight: 700 }}>
-                          %{row.savingsPercent}
-                        </td>
+                        <td className="savings-cell">%{row.savingsPercent}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -386,31 +395,35 @@ export default function ControlSidebar({
               </div>
             )}
 
-            <div className="section-label">Son Zincir Mühürleri ({state.batches.length})</div>
+            <div className="section-label">Son zincir mühürleri ({state.batches.length})</div>
             {state.batches.length === 0 ? (
               <div className="log-card">
-                Henüz mühürlenmiş batch yok. İlk adımla SHA-256 özeti zincire yazabilirsiniz.
+                Henüz mühürlenmiş paket yok. "Batch mühürle" ile SHA-256 özeti kaydedin.
               </div>
             ) : (
               state.batches.map((b) => (
                 <div key={b.batchId} className="log-card">
                   <div>
-                    <strong>Batch #{b.batchId}</strong> · {b.recordCount} kayıt · {b.gasUsed} gas
+                    <strong>Batch #{b.batchId}</strong>, {b.recordCount} kayıt, {b.gasUsed} gas
                   </div>
-                  <div className="mono-text">SHA-256: {b.sha256Hash}</div>
+                  <div className="mono-text">{b.sha256Hash}</div>
                 </div>
               ))
             )}
 
-            <div className="section-label">Kritik Komut Logları ({state.criticalCommands.length})</div>
-            {state.criticalCommands.map((cmd, idx) => (
-              <div key={idx} className="log-card">
-                <div>
-                  <strong>{cmd.deviceId}</strong> — {cmd.action} ({cmd.role} / {cmd.source})
+            <div className="section-label">Kritik komut kayıtları ({state.criticalCommands.length})</div>
+            {state.criticalCommands.length === 0 ? (
+              <div className="log-card">Henüz kritik komut kaydı oluşmadı.</div>
+            ) : (
+              state.criticalCommands.map((cmd, idx) => (
+                <div key={idx} className="log-card">
+                  <div>
+                    <strong>{cmd.deviceId}</strong>: {cmd.action} ({ROLE_TEXT[cmd.role] || cmd.role})
+                  </div>
+                  <div className="mono-text">{cmd.txHash}</div>
                 </div>
-                <div className="mono-text">Tx: {cmd.txHash}</div>
-              </div>
-            ))}
+              ))
+            )}
           </>
         )}
       </div>
