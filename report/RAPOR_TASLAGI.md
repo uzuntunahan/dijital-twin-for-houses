@@ -1,4 +1,4 @@
-# Blokzincir ve Temassız Karma Gerçeklik Destekli Akıllı Evler İçin Hibrit Dijital İkiz Sistemi
+"# Blokzincir ve Temassız Karma Gerçeklik Destekli Akıllı Evler İçin Hibrit Dijital İkiz Sistemi
 
 **Ders:** Dijital Dönüşüm  
 **Hazırlayanlar:** [Öğrenci 1 Ad Soyad — Kişi A] & [Öğrenci 2 Ad Soyad — Kişi B]  

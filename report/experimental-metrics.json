@@ -1,0 +1,343 @@
+{
+  "generatedAt": "2026-12-23T19:32:51.589Z",
+  "environment": {
+    "cpuModel": "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz",
+    "cpuCores": 12,
+    "totalRamGb": 31.74,
+    "nodeVersion": "v26.13.0",
+    "platform": "win32 10.0.26300",
+    "architecture": "x64"
+  },
+  "baselinePaperReference": {
+    "citation": "Hidayat et al. (2024), IEEE ISCT, doi: 10.1109/ISCT62336.2024.10791262",
+    "vmwareCpuAvgMhz": 69.25,
+    "vmwareMemoryAvgPercent": 61.83,
+    "sepoliaSingleRawTxGas": 57590,
+    "piecesAvgSatisfaction": 4.48,
+    "piecesRespondents": 20
+  },
+  "resourceProfile12Samples": {
+    "samples": [
+      {
+        "sample": 1,
+        "cpuPercent": 67.95,
+        "rssMb": 131.41,
+        "heapUsedMb": 40.09,
+        "ramPercentOfHost": 0.404,
+        "avgControlLatencyMs": 10.74,
+        "avgWsLatencyMs": 9.05
+      },
+      {
+        "sample": 2,
+        "cpuPercent": 18.86,
+        "rssMb": 132.43,
+        "heapUsedMb": 42.09,
+        "ramPercentOfHost": 0.407,
+        "avgControlLatencyMs": 3.76,
+        "avgWsLatencyMs": 3.1
+      },
+      {
+        "sample": 3,
+        "cpuPercent": 9.14,
+        "rssMb": 132.58,
+        "heapUsedMb": 43.4,
+        "ramPercentOfHost": 0.408,
+        "avgControlLatencyMs": 2.6,
+        "avgWsLatencyMs": 2.22
+      },
+      {
+        "sample": 4,
+        "cpuPercent": 9.84,
+        "rssMb": 132.68,
+        "heapUsedMb": 44.7,
+        "ramPercentOfHost": 0.408,
+        "avgControlLatencyMs": 2.25,
+        "avgWsLatencyMs": 1.93
+      },
+      {
+        "sample": 5,
+        "cpuPercent": 0,
+        "rssMb": 132.77,
+        "heapUsedMb": 46,
+        "ramPercentOfHost": 0.408,
+        "avgControlLatencyMs": 2.23,
+        "avgWsLatencyMs": 1.92
+      },
+      {
+        "sample": 6,
+        "cpuPercent": 9.05,
+        "rssMb": 133.81,
+        "heapUsedMb": 36.15,
+        "ramPercentOfHost": 0.412,
+        "avgControlLatencyMs": 2.66,
+        "avgWsLatencyMs": 2.31
+      },
+      {
+        "sample": 7,
+        "cpuPercent": 0,
+        "rssMb": 133.89,
+        "heapUsedMb": 37.43,
+        "ramPercentOfHost": 0.412,
+        "avgControlLatencyMs": 2.01,
+        "avgWsLatencyMs": 1.7
+      },
+      {
+        "sample": 8,
+        "cpuPercent": 19.77,
+        "rssMb": 133.46,
+        "heapUsedMb": 38.71,
+        "ramPercentOfHost": 0.411,
+        "avgControlLatencyMs": 2.22,
+        "avgWsLatencyMs": 1.94
+      },
+      {
+        "sample": 9,
+        "cpuPercent": 9.22,
+        "rssMb": 133.91,
+        "heapUsedMb": 39.99,
+        "ramPercentOfHost": 0.412,
+        "avgControlLatencyMs": 2.49,
+        "avgWsLatencyMs": 2.12
+      },
+      {
+        "sample": 10,
+        "cpuPercent": 9.84,
+        "rssMb": 133.94,
+        "heapUsedMb": 41.24,
+        "ramPercentOfHost": 0.412,
+        "avgControlLatencyMs": 2.35,
+        "avgWsLatencyMs": 2.04
+      },
+      {
+        "sample": 11,
+        "cpuPercent": 9.85,
+        "rssMb": 134.23,
+        "heapUsedMb": 42.51,
+        "ramPercentOfHost": 0.413,
+        "avgControlLatencyMs": 2.3,
+        "avgWsLatencyMs": 1.98
+      },
+      {
+        "sample": 12,
+        "cpuPercent": 0,
+        "rssMb": 134.27,
+        "heapUsedMb": 43.78,
+        "ramPercentOfHost": 0.413,
+        "avgControlLatencyMs": 2.13,
+        "avgWsLatencyMs": 1.88
+      }
+    ],
+    "summary": {
+      "sampleCount": 12,
+      "totalControlRequests": 60,
+      "avgCpuPercent": 13.63,
+      "avgRssMb": 133.28,
+      "avgHeapUsedMb": 41.34,
+      "avgRamPercentOfHost": 0.41,
+      "avgControlLatencyMs": 3.14,
+      "minControlLatencyMs": 1.77,
+      "maxControlLatencyMs": 36.32,
+      "p95ControlLatencyMs": 4.43,
+      "avgWsLatencyMs": 2.68
+    }
+  },
+  "blockchainPerformance": {
+    "batchCommits": [
+      {
+        "round": 1,
+        "batchId": 1,
+        "recordCount": 100,
+        "gasUsed": 49209,
+        "latencyMs": 6.76,
+        "txHash": "0x4d1d1221fb2ca0c8ed9df195e34658881011dc1bb760c39b6f50ea455821ae74",
+        "sha256Hash": "0x32027337804852ebfbd3a7b53c96323a026f652ace5a5f4b66218579d1388a3a"
+      },
+      {
+        "round": 2,
+        "batchId": 2,
+        "recordCount": 98,
+        "gasUsed": 49197,
+        "latencyMs": 3.6,
+        "txHash": "0x81dcf3ec0ed279640f5a07b3c2399555def3333b262377e3c1c9d19f94399a85",
+        "sha256Hash": "0x3a3afe0b376f740eee9571710cd913ea09fdc30b0c956900304c389abda4fa65"
+      },
+      {
+        "round": 3,
+        "batchId": 3,
+        "recordCount": 45,
+        "gasUsed": 49209,
+        "latencyMs": 3.89,
+        "txHash": "0x5f46cb83e5f00ef6199014a37c9a7d4a22621b86b5ff335010f388b6a6bc1a46",
+        "sha256Hash": "0xe4060ff3f28ff7c4ed41aba97e3fb037e2cd57c706ffb83a41560d4f04fe47ae"
+      },
+      {
+        "round": 4,
+        "batchId": 4,
+        "recordCount": 45,
+        "gasUsed": 49209,
+        "latencyMs": 4.19,
+        "txHash": "0xd63393e4f57648fe07518d612675e1e25ca04072fad23fb6b2555a7219ef29f4",
+        "sha256Hash": "0x1a91bcb60d884ff3f0b3e6b2ca6b489c2eef030c2879be47569df381d02c213e"
+      },
+      {
+        "round": 5,
+        "batchId": 5,
+        "recordCount": 45,
+        "gasUsed": 49209,
+        "latencyMs": 3.72,
+        "txHash": "0x118e39e7e3c53a5d7cfd1e1f5d9a57805d689fa926de730a81853cf5ac5b627a",
+        "sha256Hash": "0xe2753a56a1471c543d8fe53d9ac0ce22de4473d5defeb0653c27864826e20f5d"
+      }
+    ],
+    "avgBatchCommitGas": 49207,
+    "avgBatchCommitLatencyMs": 4.43,
+    "avgBridgeReportedLatencyMs": 1.8,
+    "contractAddress": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+    "network": "hardhat-local"
+  },
+  "integrityVerification": {
+    "testedBatchId": 5,
+    "cleanCheck": {
+      "status": "VERIFIED",
+      "tampered": false,
+      "latencyMs": 2.97
+    },
+    "tamperAction": {
+      "ok": true,
+      "latencyMs": 1.37
+    },
+    "tamperedCheck": {
+      "status": "TAMPERED",
+      "tampered": true,
+      "expectedHash": "0xe2753a56a1471c543d8fe53d9ac0ce22de4473d5defeb0653c27864826e20f5d",
+      "actualHash": "0xea715a8a6bf32dc8ec5ec758525062a618f0d306575305652eccb03c350ea974",
+      "latencyMs": 2.73
+    },
+    "restoredCheck": {
+      "restoreOk": true,
+      "status": "VERIFIED",
+      "tampered": false,
+      "latencyMs": 4.11
+    }
+  },
+  "rbacSecurityMatrix": {
+    "passedCount": 6,
+    "totalCount": 6,
+    "cases": [
+      {
+        "caseId": 1,
+        "role": "GUEST",
+        "deviceId": "living_light",
+        "expectedStatus": 200,
+        "actualStatus": 200,
+        "error": null,
+        "passed": true,
+        "latencyMs": 2.07,
+        "blockchainTxHash": null
+      },
+      {
+        "caseId": 2,
+        "role": "GUEST",
+        "deviceId": "living_ac",
+        "expectedStatus": 403,
+        "actualStatus": 403,
+        "error": "RBAC_DENIED",
+        "passed": true,
+        "latencyMs": 2.11,
+        "blockchainTxHash": null
+      },
+      {
+        "caseId": 3,
+        "role": "GUEST",
+        "deviceId": "entrance_lock",
+        "expectedStatus": 403,
+        "actualStatus": 403,
+        "error": "RBAC_DENIED",
+        "passed": true,
+        "latencyMs": 1.61,
+        "blockchainTxHash": null
+      },
+      {
+        "caseId": 4,
+        "role": "RESIDENT",
+        "deviceId": "living_ac",
+        "expectedStatus": 200,
+        "actualStatus": 200,
+        "error": null,
+        "passed": true,
+        "latencyMs": 1.99,
+        "blockchainTxHash": null
+      },
+      {
+        "caseId": 5,
+        "role": "RESIDENT",
+        "deviceId": "entrance_lock",
+        "expectedStatus": 403,
+        "actualStatus": 403,
+        "error": "RBAC_DENIED",
+        "passed": true,
+        "latencyMs": 1.9,
+        "blockchainTxHash": null
+      },
+      {
+        "caseId": 6,
+        "role": "ADMIN",
+        "deviceId": "entrance_lock",
+        "expectedStatus": 200,
+        "actualStatus": 200,
+        "error": null,
+        "passed": true,
+        "latencyMs": 4.87,
+        "blockchainTxHash": "0x6b06760804a20e5df3b70447545056bda3785a2d1ab79cfbd58de2717788cae0"
+      }
+    ]
+  },
+  "smokeSafetyTest": {
+    "roomId": "kitchen",
+    "alertTriggered": true,
+    "alertMessage": "Ayrı Mutfak duman seviyesi kritik eşiği aştı (420 ppm > 300 ppm)! Yüksek güçlü prizler güvenlik için kapatıldı.",
+    "kitchenPlugAutoShutoff": true,
+    "latencyMs": 4.19
+  },
+  "humidityFanTest": {
+    "roomId": "bathroom",
+    "alertTriggered": true,
+    "alertMessage": "Banyo nem oranı yüksek eşiği aştı (%82 >= %75)! Nem tahliye fanı otomatik başlatıldı.",
+    "bathroomFanAutoStart": true,
+    "latencyMs": 4.77
+  },
+  "gasBenchmark": {
+    "generatedAt": "2026-12-13T12:39:41.887Z",
+    "paperReferenceSingleTxGas": 57590,
+    "scenarios": [
+      {
+        "recordCount": 1,
+        "baselineGas": 117121,
+        "baselineAvgPerRecord": 117121,
+        "hybridGas": 49209,
+        "savingsPercent": 57.98
+      },
+      {
+        "recordCount": 20,
+        "baselineGas": 1999940,
+        "baselineAvgPerRecord": 99997,
+        "hybridGas": 49209,
+        "savingsPercent": 97.54
+      },
+      {
+        "recordCount": 50,
+        "baselineGas": 4999862,
+        "baselineAvgPerRecord": 99997,
+        "hybridGas": 49197,
+        "savingsPercent": 99.02
+      },
+      {
+        "recordCount": 100,
+        "baselineGas": 9999700,
+        "baselineAvgPerRecord": 99997,
+        "hybridGas": 49209,
+        "savingsPercent": 99.51
+      }
+    ]
+  }
+}

@@ -5,10 +5,14 @@ import { AlertTriangle, DoorOpen, Home, LightbulbOff } from 'lucide-react';
 import * as THREE from 'three';
 
 const CAMERA_PRESETS = {
-  isometric: { label: 'İzometrik', pos: [9.8, 9.2, 11.4], target: [0, 0.5, 0.8] },
-  top: { label: 'Kat Planı', pos: [0, 15.5, 1.8], target: [0, 0, 0.8] },
-  entrance: { label: 'Giriş Paneli', pos: [6.2, 3.6, 8.2], target: [2.5, 1.0, 3.0] },
+  isometric: { label: 'İzometrik', pos: [11.5, 11.2, 13.8], target: [-0.2, 0.4, 0.9] },
+  top: { label: 'Kat Planı', pos: [-0.2, 19.5, 1.4], target: [-0.2, 0, 0.9] },
+  entrance: { label: 'Giriş & Antre', pos: [8.4, 4.2, 7.2], target: [4.1, 0.9, 1.1] },
+  veranda: { label: 'Salon & Veranda', pos: [-7.2, 5.2, 11.6], target: [-2.6, 0.7, 3.6] },
 };
+
+const WALL_HEIGHT = 1.85;
+const WALL_THICK = 0.14;
 
 function CameraRig({ presetKey }) {
   const { camera } = useThree();
@@ -42,9 +46,9 @@ function CameraRig({ presetKey }) {
       makeDefault
       enableDamping
       dampingFactor={0.08}
-      minDistance={5.5}
-      maxDistance={22}
-      maxPolarAngle={Math.PI / 2 - 0.1}
+      minDistance={6}
+      maxDistance={28}
+      maxPolarAngle={Math.PI / 2 - 0.08}
       onStart={() => {
         animating.current = false;
       }}
@@ -52,30 +56,165 @@ function CameraRig({ presetKey }) {
   );
 }
 
-function ArchitecturalWall({ position, size, wallColor, capColor, opacity = 1 }) {
-  const [w, h, d] = size;
+/**
+ * Splits a wall along its local X axis around openings (doors, portals, windows, sliding glass doors)
+ * so transitions and sightlines are architecturally authentic.
+ */
+function SegmentedWall({ length, openings = [], position, rotationY = 0, wallColor, capColor, frameColor }) {
+  const half = length / 2;
+  const sorted = [...openings].sort((a, b) => (a.offset - a.width / 2) - (b.offset - b.width / 2));
+
+  const solids = [];
+  let cursor = -half;
+  for (const op of sorted) {
+    const start = Math.max(-half, op.offset - op.width / 2);
+    const end = Math.min(half, op.offset + op.width / 2);
+    if (start - cursor > 0.04) {
+      solids.push({ cx: (cursor + start) / 2, w: start - cursor });
+    }
+    cursor = Math.max(cursor, end);
+  }
+  if (half - cursor > 0.04) {
+    solids.push({ cx: (cursor + half) / 2, w: half - cursor });
+  }
+
   return (
-    <group position={position}>
-      <mesh castShadow receiveShadow>
-        <boxGeometry args={[w, h, d]} />
-        <meshStandardMaterial
-          color={wallColor}
-          roughness={0.85}
-          transparent={opacity < 1}
-          opacity={opacity}
-        />
-      </mesh>
-      {/* Architectural section-cut top rim */}
-      <mesh position={[0, h / 2 + 0.015, 0]}>
-        <boxGeometry args={[w + 0.01, 0.03, d + 0.01]} />
-        <meshStandardMaterial color={capColor} roughness={0.6} />
-      </mesh>
+    <group position={position} rotation={[0, rotationY, 0]}>
+      {/* Solid full-height wall segments */}
+      {solids.map((seg, i) => (
+        <group key={`s-${i}`} position={[seg.cx, WALL_HEIGHT / 2, 0]}>
+          <mesh castShadow receiveShadow>
+            <boxGeometry args={[seg.w, WALL_HEIGHT, WALL_THICK]} />
+            <meshStandardMaterial color={wallColor} roughness={0.86} />
+          </mesh>
+          <mesh position={[0, WALL_HEIGHT / 2 + 0.018, 0]}>
+            <boxGeometry args={[seg.w + 0.01, 0.036, WALL_THICK + 0.01]} />
+            <meshStandardMaterial color={capColor} roughness={0.58} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Architectural Openings */}
+      {sorted.map((op, i) => {
+        const w = op.width;
+        const cx = op.offset;
+
+        if (op.kind === 'portal') {
+          return (
+            <group key={`o-${i}`} position={[cx, 0, 0]}>
+              <mesh position={[-w / 2 + 0.03, WALL_HEIGHT / 2, 0]}>
+                <boxGeometry args={[0.06, WALL_HEIGHT, WALL_THICK + 0.02]} />
+                <meshStandardMaterial color={frameColor} roughness={0.55} />
+              </mesh>
+              <mesh position={[w / 2 - 0.03, WALL_HEIGHT / 2, 0]}>
+                <boxGeometry args={[0.06, WALL_HEIGHT, WALL_THICK + 0.02]} />
+                <meshStandardMaterial color={frameColor} roughness={0.55} />
+              </mesh>
+            </group>
+          );
+        }
+
+        if (op.kind === 'door' || op.kind === 'exterior_door') {
+          const isExt = op.kind === 'exterior_door';
+          const leafColor = isExt ? '#6e452a' : '#b8946e';
+          const swingDir = op.swing || 1;
+          const openAngle = isExt ? 0.12 : swingDir * 0.62;
+          return (
+            <group key={`o-${i}`} position={[cx, 0, 0]}>
+              {/* Door Jambs */}
+              <mesh position={[-w / 2 + 0.025, WALL_HEIGHT * 0.46, 0]}>
+                <boxGeometry args={[0.05, WALL_HEIGHT * 0.92, WALL_THICK + 0.03]} />
+                <meshStandardMaterial color={frameColor} roughness={0.5} />
+              </mesh>
+              <mesh position={[w / 2 - 0.025, WALL_HEIGHT * 0.46, 0]}>
+                <boxGeometry args={[0.05, WALL_HEIGHT * 0.92, WALL_THICK + 0.03]} />
+                <meshStandardMaterial color={frameColor} roughness={0.5} />
+              </mesh>
+              {/* Hinged door leaf */}
+              <group position={[-w / 2 + 0.05, 0, 0]} rotation={[0, openAngle, 0]}>
+                <mesh position={[(w - 0.1) / 2, WALL_HEIGHT * 0.44, 0]} castShadow>
+                  <boxGeometry args={[w - 0.1, WALL_HEIGHT * 0.88, 0.05]} />
+                  <meshStandardMaterial color={leafColor} roughness={0.62} />
+                </mesh>
+                <mesh position={[w - 0.22, 0.82, 0.04]}>
+                  <boxGeometry args={[0.1, 0.03, 0.06]} />
+                  <meshStandardMaterial color="#d4d4d8" metalness={0.8} roughness={0.22} />
+                </mesh>
+              </group>
+            </group>
+          );
+        }
+
+        if (op.kind === 'sliding_door') {
+          return (
+            <group key={`o-${i}`} position={[cx, 0, 0]}>
+              {/* Top & bottom aluminum tracks */}
+              <mesh position={[0, 0.03, 0]}>
+                <boxGeometry args={[w, 0.06, WALL_THICK + 0.02]} />
+                <meshStandardMaterial color={frameColor} roughness={0.4} metalness={0.5} />
+              </mesh>
+              <mesh position={[0, WALL_HEIGHT - 0.05, 0]}>
+                <boxGeometry args={[w, 0.08, WALL_THICK + 0.02]} />
+                <meshStandardMaterial color={frameColor} roughness={0.4} metalness={0.5} />
+              </mesh>
+              {/* Two glass sliding panels (one slightly ajar) */}
+              <mesh position={[-w * 0.24, WALL_HEIGHT * 0.47, -0.02]}>
+                <boxGeometry args={[w * 0.48, WALL_HEIGHT * 0.9, 0.03]} />
+                <meshStandardMaterial color="#bae6fd" transparent opacity={0.38} roughness={0.15} />
+              </mesh>
+              <mesh position={[w * 0.18, WALL_HEIGHT * 0.47, 0.025]}>
+                <boxGeometry args={[w * 0.48, WALL_HEIGHT * 0.9, 0.03]} />
+                <meshStandardMaterial color="#bae6fd" transparent opacity={0.32} roughness={0.15} />
+              </mesh>
+            </group>
+          );
+        }
+
+        // Standard window or high-sill frosted bathroom/WC window
+        const isFrosted = op.kind === 'frosted_window';
+        const sillH = isFrosted ? 1.15 : 0.72;
+        const winH = WALL_HEIGHT - sillH - 0.1;
+        return (
+          <group key={`o-${i}`} position={[cx, 0, 0]}>
+            {/* Lower sill wall */}
+            <mesh position={[0, sillH / 2, 0]} castShadow receiveShadow>
+              <boxGeometry args={[w, sillH, WALL_THICK]} />
+              <meshStandardMaterial color={wallColor} roughness={0.86} />
+            </mesh>
+            {/* Window sill ledge */}
+            <mesh position={[0, sillH + 0.02, 0]}>
+              <boxGeometry args={[w + 0.06, 0.04, WALL_THICK + 0.06]} />
+              <meshStandardMaterial color={frameColor} roughness={0.45} />
+            </mesh>
+            {/* Glazing pane */}
+            <mesh position={[0, sillH + winH / 2, 0]}>
+              <boxGeometry args={[w - 0.06, winH, 0.03]} />
+              <meshStandardMaterial
+                color={isFrosted ? '#e2e8f0' : '#bae6fd'}
+                transparent
+                opacity={isFrosted ? 0.68 : 0.42}
+                roughness={isFrosted ? 0.65 : 0.12}
+              />
+            </mesh>
+            {/* Center mullion & top frame */}
+            <mesh position={[0, sillH + winH / 2, 0]}>
+              <boxGeometry args={[0.04, winH, 0.06]} />
+              <meshStandardMaterial color={frameColor} roughness={0.4} />
+            </mesh>
+            <mesh position={[0, WALL_HEIGHT - 0.05, 0]}>
+              <boxGeometry args={[w, 0.06, WALL_THICK + 0.02]} />
+              <meshStandardMaterial color={frameColor} roughness={0.4} />
+            </mesh>
+          </group>
+        );
+      })}
     </group>
   );
 }
 
 function DeviceFixture({ device, room, onToggle }) {
   const [hovered, setHovered] = useState(false);
+  const fanRef = useRef();
   const louverRef = useRef();
   const [rx, , rz] = room.position;
   const [rw, , rd] = room.size;
@@ -87,9 +226,12 @@ function DeviceFixture({ device, room, onToggle }) {
     };
   }, [hovered]);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
+    if (fanRef.current && device.state) {
+      fanRef.current.rotation.z += delta * 10.5;
+    }
     if (louverRef.current && device.state) {
-      louverRef.current.position.y = -0.22 + Math.sin(clock.getElapsedTime() * 3) * 0.03;
+      louverRef.current.position.y = -0.22 + Math.sin(clock.getElapsedTime() * 3) * 0.025;
     }
   });
 
@@ -100,13 +242,18 @@ function DeviceFixture({ device, room, onToggle }) {
 
   if (device.type === 'light') {
     const level = Math.max(0.25, (device.value || 80) / 100);
+    const yPos = room.id === 'balcony' ? 1.55 : room.id === 'hallway' ? 2.15 : 2.38;
+    const zOffset = room.id === 'balcony' ? -rd / 2 + 0.16 : 0;
+    const xOffset = room.id === 'balcony' ? 0 : 0;
+
     return (
-      <group position={[rx, 2.35, rz]}>
-        {/* Matte brass/dark ceiling mount & shade */}
-        <mesh position={[0, 0.18, 0]}>
-          <cylinderGeometry args={[0.04, 0.04, 0.25, 12]} />
-          <meshStandardMaterial color="#3f3f46" metalness={0.4} roughness={0.5} />
-        </mesh>
+      <group position={[rx + xOffset, yPos, rz + zOffset]}>
+        {room.id !== 'balcony' && (
+          <mesh position={[0, 0.16, 0]}>
+            <cylinderGeometry args={[0.035, 0.035, 0.22, 10]} />
+            <meshStandardMaterial color="#3f3f46" metalness={0.4} roughness={0.5} />
+          </mesh>
+        )}
         <mesh
           onClick={handleClick}
           onPointerOver={(e) => {
@@ -116,20 +263,24 @@ function DeviceFixture({ device, room, onToggle }) {
           onPointerOut={() => setHovered(false)}
           castShadow
         >
-          <cylinderGeometry args={[0.24, 0.34, 0.14, 24]} />
+          {room.id === 'balcony' ? (
+            <boxGeometry args={[0.42, 0.16, 0.18]} />
+          ) : (
+            <cylinderGeometry args={[0.18, 0.26, 0.12, 20]} />
+          )}
           <meshStandardMaterial
             color={device.state ? '#fef3c7' : hovered ? '#94a3b8' : '#71717a'}
             emissive={device.state ? '#f59e0b' : '#000000'}
             emissiveIntensity={device.state ? 1.15 * level : 0}
-            roughness={0.4}
+            roughness={0.35}
           />
         </mesh>
         {device.state && (
           <pointLight
             position={[0, -0.35, 0]}
             color="#ffd89b"
-            intensity={5.2 * level}
-            distance={7.5}
+            intensity={room.id === 'living_room' ? 6.0 * level : 3.8 * level}
+            distance={room.id === 'living_room' ? 8.5 : 5.8}
             decay={2}
           />
         )}
@@ -138,8 +289,9 @@ function DeviceFixture({ device, room, onToggle }) {
   }
 
   if (device.type === 'ac') {
+    const xOffset = room.id === 'living_room' ? -rw / 2 + 0.25 : -rw / 2 + 0.25;
     return (
-      <group position={[rx - rw / 2 + 0.24, 1.5, rz]}>
+      <group position={[rx + xOffset, 1.56, rz - 0.55]}>
         <mesh
           onClick={handleClick}
           onPointerOver={(e) => {
@@ -149,25 +301,20 @@ function DeviceFixture({ device, room, onToggle }) {
           onPointerOut={() => setHovered(false)}
           castShadow
         >
-          <boxGeometry args={[0.22, 0.32, 1.15]} />
-          <meshStandardMaterial
-            color={hovered ? '#e4e4e7' : '#f4f4f5'}
-            roughness={0.35}
-          />
+          <boxGeometry args={[0.22, 0.3, 1.05]} />
+          <meshStandardMaterial color={hovered ? '#e4e4e7' : '#f4f4f5'} roughness={0.35} />
         </mesh>
-        {/* Status strip */}
-        <mesh position={[0.115, -0.08, 0]}>
-          <boxGeometry args={[0.015, 0.04, 0.8]} />
+        <mesh position={[0.115, -0.07, 0]}>
+          <boxGeometry args={[0.015, 0.04, 0.72]} />
           <meshStandardMaterial
             color={device.state ? '#3b82f6' : '#a1a1aa'}
             emissive={device.state ? '#2563eb' : '#000000'}
             emissiveIntensity={device.state ? 1.2 : 0}
           />
         </mesh>
-        {/* Subtle airflow indicator */}
         {device.state && (
-          <mesh ref={louverRef} position={[0.26, -0.22, 0]}>
-            <boxGeometry args={[0.16, 0.02, 0.85]} />
+          <mesh ref={louverRef} position={[0.25, -0.22, 0]}>
+            <boxGeometry args={[0.16, 0.02, 0.76]} />
             <meshStandardMaterial color="#93c5fd" transparent opacity={0.55} />
           </mesh>
         )}
@@ -175,9 +322,9 @@ function DeviceFixture({ device, room, onToggle }) {
     );
   }
 
-  if (device.type === 'plug') {
+  if (device.type === 'fan') {
     return (
-      <group position={[rx + rw / 2 - 0.55, 0.96, rz - rd / 2 + 0.52]}>
+      <group position={[rx + 0.45, 1.48, rz - rd / 2 + 0.16]}>
         <mesh
           onClick={handleClick}
           onPointerOver={(e) => {
@@ -187,21 +334,55 @@ function DeviceFixture({ device, room, onToggle }) {
           onPointerOut={() => setHovered(false)}
           castShadow
         >
-          <boxGeometry args={[0.26, 0.24, 0.26]} />
-          <meshStandardMaterial
-            color={device.state ? '#22c55e' : hovered ? '#9ca3af' : '#71717a'}
-            emissive={device.state ? '#16a34a' : '#000000'}
-            emissiveIntensity={device.state ? 0.65 : 0}
-            roughness={0.35}
-          />
+          <boxGeometry args={[0.38, 0.38, 0.12]} />
+          <meshStandardMaterial color={hovered ? '#dbeafe' : '#f4f4f5'} roughness={0.4} />
         </mesh>
+        <group ref={fanRef} position={[0, 0, 0.08]}>
+          {[0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2].map((ang, i) => (
+            <mesh key={i} rotation={[0, 0, ang]}>
+              <boxGeometry args={[0.055, 0.24, 0.02]} />
+              <meshStandardMaterial
+                color={device.state ? '#2563eb' : '#71717a'}
+                emissive={device.state ? '#1d4ed8' : '#000000'}
+                emissiveIntensity={device.state ? 0.5 : 0}
+              />
+            </mesh>
+          ))}
+        </group>
       </group>
+    );
+  }
+
+  if (device.type === 'plug') {
+    const plugPos =
+      room.id === 'study_room'
+        ? [rx + rw / 2 - 0.52, 0.86, rz + 0.15]
+        : [rx + rw / 2 - 0.42, 0.96, rz - rd / 2 + 0.45];
+    return (
+      <mesh
+        position={plugPos}
+        onClick={handleClick}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHovered(true);
+        }}
+        onPointerOut={() => setHovered(false)}
+        castShadow
+      >
+        <boxGeometry args={[0.24, 0.22, 0.24]} />
+        <meshStandardMaterial
+          color={device.state ? '#22c55e' : hovered ? '#9ca3af' : '#71717a'}
+          emissive={device.state ? '#16a34a' : '#000000'}
+          emissiveIntensity={device.state ? 0.7 : 0}
+          roughness={0.35}
+        />
+      </mesh>
     );
   }
 
   if (device.type === 'door_lock') {
     return (
-      <group position={[rx + 0.44, 1.05, rz + rd / 2 - 0.12]}>
+      <group position={[rx + 0.62, 1.05, rz + rd / 2 - 0.14]}>
         <mesh
           onClick={handleClick}
           onPointerOver={(e) => {
@@ -211,12 +392,11 @@ function DeviceFixture({ device, room, onToggle }) {
           onPointerOut={() => setHovered(false)}
           castShadow
         >
-          <boxGeometry args={[0.24, 0.4, 0.14]} />
+          <boxGeometry args={[0.22, 0.36, 0.14]} />
           <meshStandardMaterial color="#27272a" roughness={0.4} metalness={0.3} />
         </mesh>
-        {/* Lock status indicator LED bar */}
-        <mesh position={[0, 0.1, 0.075]}>
-          <boxGeometry args={[0.12, 0.06, 0.01]} />
+        <mesh position={[0, 0.09, 0.075]}>
+          <boxGeometry args={[0.11, 0.06, 0.01]} />
           <meshStandardMaterial
             color={device.state ? '#22c55e' : '#f59e0b'}
             emissive={device.state ? '#16a34a' : '#d97706'}
@@ -238,54 +418,156 @@ function RoomFurniture({ room }) {
     return (
       <group position={[rx, 0.06, rz]}>
         {/* Woven area rug */}
-        <mesh position={[-0.3, 0.01, 0.15]} receiveShadow>
-          <boxGeometry args={[2.9, 0.02, 2.5]} />
+        <mesh position={[-1.05, 0.01, -0.05]} receiveShadow>
+          <boxGeometry args={[3.1, 0.02, 2.55]} />
           <meshStandardMaterial color="#e5e0d5" roughness={0.95} />
         </mesh>
-        {/* Sofa base + backrest + cushions */}
-        <mesh position={[-0.7, 0.2, -0.7]} castShadow receiveShadow>
-          <boxGeometry args={[2.2, 0.36, 0.85]} />
+        {/* L-shaped sectional sofa */}
+        <mesh position={[-1.25, 0.2, -1.05]} castShadow receiveShadow>
+          <boxGeometry args={[2.5, 0.38, 0.88]} />
           <meshStandardMaterial color="#57534e" roughness={0.85} />
         </mesh>
-        <mesh position={[-0.7, 0.46, -1.03]} castShadow>
-          <boxGeometry args={[2.2, 0.38, 0.18]} />
+        <mesh position={[-1.25, 0.48, -1.42]} castShadow>
+          <boxGeometry args={[2.5, 0.42, 0.16]} />
           <meshStandardMaterial color="#44403c" roughness={0.85} />
         </mesh>
-        <mesh position={[-1.4, 0.44, -0.75]} rotation={[0, 0.2, 0]} castShadow>
+        <mesh position={[-2.08, 0.2, -0.25]} castShadow receiveShadow>
+          <boxGeometry args={[0.84, 0.38, 0.9]} />
+          <meshStandardMaterial color="#57534e" roughness={0.85} />
+        </mesh>
+        <mesh position={[-1.85, 0.46, -1.1]} rotation={[0, 0.2, 0]} castShadow>
           <boxGeometry args={[0.32, 0.24, 0.16]} />
           <meshStandardMaterial color="#d97706" roughness={0.9} />
         </mesh>
-        {/* L-chaise extension */}
-        <mesh position={[-1.42, 0.2, -0.05]} castShadow receiveShadow>
-          <boxGeometry args={[0.76, 0.36, 0.7]} />
-          <meshStandardMaterial color="#57534e" roughness={0.85} />
-        </mesh>
         {/* Oak coffee table */}
-        <mesh position={[-0.35, 0.2, 0.45]} castShadow receiveShadow>
+        <mesh position={[-0.95, 0.2, 0.15]} castShadow receiveShadow>
           <boxGeometry args={[1.15, 0.06, 0.65]} />
           <meshStandardMaterial color="#a17c5b" roughness={0.6} />
         </mesh>
-        <mesh position={[-0.35, 0.1, 0.45]}>
-          <boxGeometry args={[0.95, 0.16, 0.45]} />
-          <meshStandardMaterial color="#27272a" roughness={0.5} />
+        <mesh position={[-0.95, 0.1, 0.15]}>
+          <boxGeometry args={[0.92, 0.16, 0.42]} />
+          <meshStandardMaterial color="#27272a" />
         </mesh>
-        {/* Media console + matte wall TV */}
-        <mesh position={[1.4, 0.22, 0.1]} castShadow receiveShadow>
-          <boxGeometry args={[0.45, 0.42, 1.75]} />
+        {/* Media console & TV against East partition */}
+        <mesh position={[2.6, 0.24, -0.15]} castShadow receiveShadow>
+          <boxGeometry args={[0.42, 0.44, 1.85]} />
           <meshStandardMaterial color="#8c6d52" roughness={0.65} />
         </mesh>
-        <mesh position={[1.52, 0.82, 0.1]} castShadow>
-          <boxGeometry args={[0.06, 0.65, 1.3]} />
+        <mesh position={[2.76, 0.88, -0.15]} castShadow>
+          <boxGeometry args={[0.06, 0.72, 1.4]} />
           <meshStandardMaterial color="#18181b" roughness={0.3} />
         </mesh>
-        {/* Potted plant */}
-        <mesh position={[1.7, 0.16, -1.55]} castShadow>
-          <cylinderGeometry args={[0.18, 0.14, 0.32, 16]} />
-          <meshStandardMaterial color="#d6d3cd" roughness={0.7} />
+        {/* 4-seat Dining Table */}
+        <mesh position={[1.15, 0.38, 1.05]} castShadow receiveShadow>
+          <boxGeometry args={[1.4, 0.06, 0.9]} />
+          <meshStandardMaterial color="#a17c5b" roughness={0.55} />
         </mesh>
-        <mesh position={[1.7, 0.45, -1.55]} castShadow>
-          <dodecahedronGeometry args={[0.25, 0]} />
+        {[[0.65, 0.72], [1.65, 0.72], [0.65, 1.38], [1.65, 1.38]].map(([cx, cz], i) => (
+          <mesh key={i} position={[cx, 0.22, cz]} castShadow>
+            <boxGeometry args={[0.38, 0.42, 0.38]} />
+            <meshStandardMaterial color="#52525b" roughness={0.75} />
+          </mesh>
+        ))}
+        {/* Potted Ficus */}
+        <mesh position={[0.45, 0.18, -1.65]} castShadow>
+          <cylinderGeometry args={[0.18, 0.14, 0.36, 16]} />
+          <meshStandardMaterial color="#d6d3cd" />
+        </mesh>
+        <mesh position={[0.45, 0.5, -1.65]} castShadow>
+          <dodecahedronGeometry args={[0.26, 0]} />
           <meshStandardMaterial color="#4d7c5b" roughness={0.85} />
+        </mesh>
+      </group>
+    );
+  }
+
+  if (room.id === 'master_bedroom') {
+    return (
+      <group position={[rx, 0.06, rz]}>
+        {/* Queen Bed (1.8 x 2.05m) */}
+        <mesh position={[-0.75, 0.18, -0.35]} castShadow receiveShadow>
+          <boxGeometry args={[2.05, 0.28, 1.8]} />
+          <meshStandardMaterial color="#9c7a59" roughness={0.65} />
+        </mesh>
+        <mesh position={[-1.72, 0.52, -0.35]} castShadow>
+          <boxGeometry args={[0.12, 0.76, 1.86]} />
+          <meshStandardMaterial color="#7c5d41" roughness={0.7} />
+        </mesh>
+        <mesh position={[-0.7, 0.36, -0.35]} castShadow>
+          <boxGeometry args={[1.92, 0.16, 1.66]} />
+          <meshStandardMaterial color="#fafaf9" roughness={0.85} />
+        </mesh>
+        <mesh position={[-0.3, 0.41, -0.35]} castShadow>
+          <boxGeometry args={[1.18, 0.12, 1.68]} />
+          <meshStandardMaterial color="#cbd5e1" roughness={0.9} />
+        </mesh>
+        <mesh position={[-1.4, 0.48, -0.78]} castShadow>
+          <boxGeometry args={[0.36, 0.11, 0.58]} />
+          <meshStandardMaterial color="#ffffff" />
+        </mesh>
+        <mesh position={[-1.4, 0.48, 0.08]} castShadow>
+          <boxGeometry args={[0.36, 0.11, 0.58]} />
+          <meshStandardMaterial color="#ffffff" />
+        </mesh>
+        {/* Two nightstands */}
+        <mesh position={[-1.55, 0.24, -1.52]} castShadow>
+          <boxGeometry args={[0.42, 0.46, 0.42]} />
+          <meshStandardMaterial color="#8c6d52" />
+        </mesh>
+        <mesh position={[-1.55, 0.24, 0.82]} castShadow>
+          <boxGeometry args={[0.42, 0.46, 0.42]} />
+          <meshStandardMaterial color="#8c6d52" />
+        </mesh>
+        {/* Sliding Wardrobe on East wall */}
+        <mesh position={[1.72, 0.78, -0.35]} castShadow receiveShadow>
+          <boxGeometry args={[0.58, 1.56, 2.0]} />
+          <meshStandardMaterial color="#e7e5e4" roughness={0.55} />
+        </mesh>
+      </group>
+    );
+  }
+
+  if (room.id === 'study_room') {
+    return (
+      <group position={[rx, 0.06, rz]}>
+        {/* Single bed (1.0 x 1.95m) */}
+        <mesh position={[-0.95, 0.18, -0.75]} castShadow receiveShadow>
+          <boxGeometry args={[1.05, 0.28, 1.95]} />
+          <meshStandardMaterial color="#a17c5b" roughness={0.65} />
+        </mesh>
+        <mesh position={[-0.95, 0.36, -0.75]} castShadow>
+          <boxGeometry args={[0.98, 0.14, 1.88]} />
+          <meshStandardMaterial color="#fafaf9" />
+        </mesh>
+        <mesh position={[-0.95, 0.46, -1.42]} castShadow>
+          <boxGeometry args={[0.62, 0.11, 0.36]} />
+          <meshStandardMaterial color="#93c5fd" />
+        </mesh>
+        {/* Study desk + monitor + chair */}
+        <mesh position={[1.18, 0.38, 0.15]} castShadow receiveShadow>
+          <boxGeometry args={[0.65, 0.06, 1.4]} />
+          <meshStandardMaterial color="#b08d6a" roughness={0.55} />
+        </mesh>
+        <mesh position={[1.18, 0.19, -0.46]}>
+          <boxGeometry args={[0.55, 0.36, 0.06]} />
+          <meshStandardMaterial color="#27272a" />
+        </mesh>
+        <mesh position={[1.18, 0.19, 0.76]}>
+          <boxGeometry args={[0.55, 0.36, 0.06]} />
+          <meshStandardMaterial color="#27272a" />
+        </mesh>
+        <mesh position={[1.34, 0.62, 0.15]} castShadow>
+          <boxGeometry args={[0.04, 0.34, 0.56]} />
+          <meshStandardMaterial color="#18181b" />
+        </mesh>
+        <mesh position={[0.62, 0.24, 0.15]} castShadow>
+          <boxGeometry args={[0.42, 0.44, 0.42]} />
+          <meshStandardMaterial color="#475569" />
+        </mesh>
+        {/* Tall bookcase */}
+        <mesh position={[-0.95, 0.72, 1.38]} castShadow>
+          <boxGeometry args={[0.9, 1.44, 0.34]} />
+          <meshStandardMaterial color="#d6d3cd" />
         </mesh>
       </group>
     );
@@ -294,95 +576,110 @@ function RoomFurniture({ room }) {
   if (room.id === 'kitchen') {
     return (
       <group position={[rx, 0.06, rz]}>
-        {/* Main stone countertop & matte cabinets */}
-        <mesh position={[0.15, 0.4, -rd / 2 + 0.5]} castShadow receiveShadow>
-          <boxGeometry args={[rw - 0.8, 0.78, 0.68]} />
-          <meshStandardMaterial color="#52525b" roughness={0.6} />
+        {/* L-shaped stone countertop + cabinets */}
+        <mesh position={[0.1, 0.42, rd / 2 - 0.45]} castShadow receiveShadow>
+          <boxGeometry args={[rw - 0.55, 0.82, 0.64]} />
+          <meshStandardMaterial color="#52525b" roughness={0.55} />
         </mesh>
-        <mesh position={[0.15, 0.81, -rd / 2 + 0.5]} castShadow receiveShadow>
-          <boxGeometry args={[rw - 0.76, 0.06, 0.72]} />
-          <meshStandardMaterial color="#f4f4f5" roughness={0.3} />
+        <mesh position={[0.1, 0.85, rd / 2 - 0.45]}>
+          <boxGeometry args={[rw - 0.5, 0.05, 0.68]} />
+          <meshStandardMaterial color="#f4f4f5" roughness={0.28} />
         </mesh>
         {/* Induction cooktop */}
-        <mesh position={[-0.55, 0.845, -rd / 2 + 0.5]}>
-          <boxGeometry args={[0.78, 0.02, 0.5]} />
+        <mesh position={[0.62, 0.88, rd / 2 - 0.45]}>
+          <boxGeometry args={[0.65, 0.02, 0.48]} />
           <meshStandardMaterial color="#18181b" roughness={0.2} />
         </mesh>
+        {/* East counter wing */}
+        <mesh position={[rw / 2 - 0.42, 0.42, -0.25]} castShadow receiveShadow>
+          <boxGeometry args={[0.64, 0.82, 1.9]} />
+          <meshStandardMaterial color="#52525b" roughness={0.55} />
+        </mesh>
+        <mesh position={[rw / 2 - 0.42, 0.85, -0.25]}>
+          <boxGeometry args={[0.68, 0.05, 1.94]} />
+          <meshStandardMaterial color="#f4f4f5" roughness={0.28} />
+        </mesh>
         {/* Stainless sink */}
-        <mesh position={[0.65, 0.842, -rd / 2 + 0.5]}>
-          <boxGeometry args={[0.65, 0.02, 0.45]} />
-          <meshStandardMaterial color="#a1a1aa" metalness={0.7} roughness={0.25} />
+        <mesh position={[rw / 2 - 0.42, 0.88, -0.35]}>
+          <boxGeometry args={[0.42, 0.02, 0.56]} />
+          <meshStandardMaterial color="#a1a1aa" metalness={0.75} roughness={0.25} />
         </mesh>
-        {/* Kitchen island */}
-        <mesh position={[-0.2, 0.42, 0.55]} castShadow receiveShadow>
-          <boxGeometry args={[1.65, 0.82, 0.78]} />
-          <meshStandardMaterial color="#e4e4e7" roughness={0.5} />
+        {/* Tall Refrigerator */}
+        <mesh position={[-rw / 2 + 0.46, 0.82, rd / 2 - 1.25]} castShadow receiveShadow>
+          <boxGeometry args={[0.68, 1.64, 0.72]} />
+          <meshStandardMaterial color="#cbd5e1" metalness={0.35} roughness={0.3} />
         </mesh>
-        <mesh position={[-0.2, 0.85, 0.55]} castShadow>
-          <boxGeometry args={[1.72, 0.06, 0.85]} />
-          <meshStandardMaterial color="#b08d6a" roughness={0.55} />
+        {/* Breakfast table */}
+        <mesh position={[-0.45, 0.36, -0.75]} castShadow>
+          <boxGeometry args={[0.92, 0.05, 0.72]} />
+          <meshStandardMaterial color="#b08d6a" />
         </mesh>
-        {/* Two minimalist stools */}
-        {[-0.55, 0.15].map((sx, idx) => (
-          <group key={idx} position={[sx, 0, 1.18]}>
-            <mesh position={[0, 0.3, 0]} castShadow>
-              <cylinderGeometry args={[0.04, 0.04, 0.58, 12]} />
-              <meshStandardMaterial color="#27272a" />
-            </mesh>
-            <mesh position={[0, 0.6, 0]} castShadow>
-              <cylinderGeometry args={[0.18, 0.18, 0.05, 16]} />
-              <meshStandardMaterial color="#a17c5b" />
-            </mesh>
-          </group>
-        ))}
       </group>
     );
   }
 
-  if (room.id === 'bedroom') {
+  if (room.id === 'bathroom') {
     return (
       <group position={[rx, 0.06, rz]}>
-        {/* Timber platform bed */}
-        <mesh position={[-0.55, 0.18, 0.2]} castShadow receiveShadow>
-          <boxGeometry args={[2.1, 0.28, 1.65]} />
-          <meshStandardMaterial color="#9c7a59" roughness={0.65} />
+        {/* Glass walk-in shower tray + divider */}
+        <mesh position={[-0.52, 0.04, -0.92]} receiveShadow>
+          <boxGeometry args={[0.98, 0.08, 1.15]} />
+          <meshStandardMaterial color="#f8fafc" roughness={0.3} />
         </mesh>
-        {/* Headboard */}
-        <mesh position={[-1.55, 0.52, 0.2]} castShadow>
-          <boxGeometry args={[0.12, 0.72, 1.7]} />
-          <meshStandardMaterial color="#7c5d41" roughness={0.7} />
+        <mesh position={[0.0, 0.78, -0.92]}>
+          <boxGeometry args={[0.04, 1.48, 1.12]} />
+          <meshStandardMaterial color="#bae6fd" transparent opacity={0.42} roughness={0.12} />
         </mesh>
-        {/* Crisp mattress & folded duvet */}
-        <mesh position={[-0.5, 0.36, 0.2]} castShadow receiveShadow>
-          <boxGeometry args={[1.95, 0.16, 1.52]} />
-          <meshStandardMaterial color="#fafaf9" roughness={0.85} />
+        {/* Vanity cabinet + ceramic sink */}
+        <mesh position={[-0.62, 0.4, 0.48]} castShadow>
+          <boxGeometry args={[0.72, 0.76, 0.52]} />
+          <meshStandardMaterial color="#e7e5e4" />
         </mesh>
-        <mesh position={[-0.15, 0.4, 0.2]} castShadow>
-          <boxGeometry args={[1.25, 0.12, 1.54]} />
-          <meshStandardMaterial color="#d6d3cd" roughness={0.9} />
+        <mesh position={[-0.62, 0.8, 0.48]}>
+          <boxGeometry args={[0.52, 0.06, 0.38]} />
+          <meshStandardMaterial color="#ffffff" roughness={0.2} />
         </mesh>
-        {/* Two pillows */}
-        <mesh position={[-1.25, 0.48, -0.22]} castShadow>
-          <boxGeometry args={[0.36, 0.1, 0.56]} />
-          <meshStandardMaterial color="#ffffff" roughness={0.9} />
+        {/* Washing machine */}
+        <mesh position={[0.68, 0.42, 0.05]} castShadow>
+          <boxGeometry args={[0.6, 0.84, 0.6]} />
+          <meshStandardMaterial color="#f4f4f5" roughness={0.35} />
         </mesh>
-        <mesh position={[-1.25, 0.48, 0.62]} castShadow>
-          <boxGeometry args={[0.36, 0.1, 0.56]} />
-          <meshStandardMaterial color="#ffffff" roughness={0.9} />
+        <mesh position={[0.37, 0.44, 0.05]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.18, 0.18, 0.02, 18]} />
+          <meshStandardMaterial color="#334155" />
         </mesh>
-        {/* Nightstands */}
-        <mesh position={[-1.4, 0.24, -0.95]} castShadow>
-          <boxGeometry args={[0.42, 0.44, 0.42]} />
-          <meshStandardMaterial color="#8c6d52" roughness={0.65} />
+      </group>
+    );
+  }
+
+  if (room.id === 'wc') {
+    return (
+      <group position={[rx, 0.06, rz]}>
+        {/* Wall-hung toilet */}
+        <mesh position={[0.0, 0.24, -0.55]} castShadow>
+          <boxGeometry args={[0.38, 0.44, 0.54]} />
+          <meshStandardMaterial color="#ffffff" roughness={0.25} />
         </mesh>
-        <mesh position={[-1.4, 0.24, 1.35]} castShadow>
-          <boxGeometry args={[0.42, 0.44, 0.42]} />
-          <meshStandardMaterial color="#8c6d52" roughness={0.65} />
+        <mesh position={[0.0, 0.58, -0.82]}>
+          <boxGeometry args={[0.42, 0.38, 0.14]} />
+          <meshStandardMaterial color="#e2e8f0" />
         </mesh>
-        {/* Tall wardrobe */}
-        <mesh position={[1.45, 0.7, -1.25]} castShadow receiveShadow>
-          <boxGeometry args={[1.45, 1.38, 0.55]} />
-          <meshStandardMaterial color="#e7e5e4" roughness={0.6} />
+        {/* Compact corner basin */}
+        <mesh position={[0.42, 0.38, 0.15]} castShadow>
+          <boxGeometry args={[0.34, 0.12, 0.38]} />
+          <meshStandardMaterial color="#ffffff" roughness={0.2} />
+        </mesh>
+      </group>
+    );
+  }
+
+  if (room.id === 'hallway') {
+    return (
+      <group position={[rx, 0.06, rz]}>
+        {/* Corridor runner rug */}
+        <mesh position={[0.0, 0.01, 0.0]} receiveShadow>
+          <boxGeometry args={[5.4, 0.02, 0.86]} />
+          <meshStandardMaterial color="#ddd7cc" roughness={0.95} />
         </mesh>
       </group>
     );
@@ -391,32 +688,79 @@ function RoomFurniture({ room }) {
   if (room.id === 'entrance') {
     return (
       <group position={[rx, 0.06, rz]}>
-        {/* Timber Front Door */}
-        <mesh position={[0, 0.86, rd / 2 - 0.07]} castShadow>
-          <boxGeometry args={[1.05, 1.72, 0.09]} />
-          <meshStandardMaterial color="#8b5e3c" roughness={0.65} />
-        </mesh>
-        {/* Door handle */}
-        <mesh position={[-0.36, 0.85, rd / 2 - 0.14]}>
-          <boxGeometry args={[0.14, 0.04, 0.08]} />
-          <meshStandardMaterial color="#d4d4d8" metalness={0.8} roughness={0.2} />
-        </mesh>
-        {/* Entryway bench */}
-        <mesh position={[-1.1, 0.22, -0.9]} castShadow receiveShadow>
-          <boxGeometry args={[1.35, 0.42, 0.45]} />
+        {/* Bench & coat rack */}
+        <mesh position={[0.62, 0.22, -0.85]} castShadow>
+          <boxGeometry args={[0.55, 0.42, 1.15]} />
           <meshStandardMaterial color="#a17c5b" roughness={0.65} />
         </mesh>
-        {/* Magnetic Wall-Mounted Tablet Kiosk */}
-        <group position={[rw / 2 - 0.14, 1.15, -0.2]}>
+        {/* Magnetic Wall-Mounted Tablet Kiosk on East wall */}
+        <group position={[rw / 2 - 0.14, 1.15, 0.15]}>
           <mesh castShadow>
             <boxGeometry args={[0.06, 0.42, 0.66]} />
             <meshStandardMaterial color="#27272a" roughness={0.35} metalness={0.4} />
           </mesh>
           <mesh position={[-0.035, 0, 0]}>
-            <boxGeometry args={[0.01, 0.35, 0.58]} />
-            <meshStandardMaterial color="#f5f4f0" emissive="#d6d3cd" emissiveIntensity={0.35} />
+            <boxGeometry args={[0.01, 0.34, 0.58]} />
+            <meshStandardMaterial color="#f5f4f0" emissive="#d6d3cd" emissiveIntensity={0.4} />
           </mesh>
         </group>
+      </group>
+    );
+  }
+
+  if (room.id === 'balcony') {
+    return (
+      <group position={[rx, 0.06, rz]}>
+        {/* Tempered Glass Railings with Dark Posts */}
+        {[-rw / 2 + 0.08, -rw * 0.16, rw * 0.16, rw / 2 - 0.08].map((px, i) => (
+          <mesh key={`p-${i}`} position={[px, 0.48, rd / 2 - 0.05]}>
+            <boxGeometry args={[0.06, 0.96, 0.06]} />
+            <meshStandardMaterial color="#27272a" />
+          </mesh>
+        ))}
+        <mesh position={[0, 0.48, rd / 2 - 0.05]}>
+          <boxGeometry args={[rw - 0.12, 0.86, 0.03]} />
+          <meshStandardMaterial color="#bae6fd" transparent opacity={0.32} roughness={0.12} />
+        </mesh>
+        <mesh position={[-rw / 2 + 0.05, 0.48, 0]}>
+          <boxGeometry args={[0.03, 0.86, rd - 0.08]} />
+          <meshStandardMaterial color="#bae6fd" transparent opacity={0.32} roughness={0.12} />
+        </mesh>
+        <mesh position={[rw / 2 - 0.05, 0.48, 0]}>
+          <boxGeometry args={[0.03, 0.86, rd - 0.08]} />
+          <meshStandardMaterial color="#bae6fd" transparent opacity={0.32} roughness={0.12} />
+        </mesh>
+        {/* Top handrail */}
+        <mesh position={[0, 0.96, rd / 2 - 0.05]}>
+          <boxGeometry args={[rw, 0.04, 0.08]} />
+          <meshStandardMaterial color="#3f3f46" />
+        </mesh>
+        {/* Outdoor café table + 2 chairs */}
+        <mesh position={[0.4, 0.34, 0.08]} castShadow>
+          <cylinderGeometry args={[0.45, 0.45, 0.04, 20]} />
+          <meshStandardMaterial color="#a17c5b" roughness={0.65} />
+        </mesh>
+        <mesh position={[0.4, 0.17, 0.08]}>
+          <cylinderGeometry args={[0.05, 0.08, 0.32, 12]} />
+          <meshStandardMaterial color="#27272a" />
+        </mesh>
+        <mesh position={[-0.25, 0.21, 0.08]} castShadow>
+          <boxGeometry args={[0.42, 0.4, 0.42]} />
+          <meshStandardMaterial color="#64748b" />
+        </mesh>
+        <mesh position={[1.05, 0.21, 0.08]} castShadow>
+          <boxGeometry args={[0.42, 0.4, 0.42]} />
+          <meshStandardMaterial color="#64748b" />
+        </mesh>
+        {/* Planter box */}
+        <mesh position={[-1.95, 0.22, 0.2]} castShadow>
+          <boxGeometry args={[0.55, 0.44, 0.55]} />
+          <meshStandardMaterial color="#d6d3cd" />
+        </mesh>
+        <mesh position={[-1.95, 0.62, 0.2]} castShadow>
+          <dodecahedronGeometry args={[0.34, 0]} />
+          <meshStandardMaterial color="#4d7c5b" roughness={0.85} />
+        </mesh>
       </group>
     );
   }
@@ -429,28 +773,33 @@ function RoomUnit({ room, devices, selectedRoomId, onSelectRoom, onToggleDevice,
   const [rw, , rd] = room.size;
   const isSelected = selectedRoomId === room.id;
   const isSmokeAlarm = (room.sensors?.smoke || 0) > 300;
+  const isHumidityWarn = (room.sensors?.humidity || 0) >= 75;
 
   const isDark = theme === 'dark';
   const wallColor = isDark ? '#2c2c29' : '#f7f5f0';
   const capColor = isDark ? '#52524e' : '#3f3f46';
+  const frameColor = isDark ? '#18181b' : '#44403c';
 
-  const isWoodRoom = room.id === 'living_room' || room.id === 'bedroom';
-  const defaultFloor = isWoodRoom
-    ? isDark
-      ? '#4a3d31'
-      : '#d9c3a5'
-    : isDark
-    ? '#31312e'
-    : '#dfd9ce';
+  const floorPalette = {
+    wood: isDark ? '#4a3d31' : '#d9c3a5',
+    stone: isDark ? '#343430' : '#dfd9ce',
+    ceramic: isDark ? '#2d3336' : '#e6eaec',
+    deck: isDark ? '#473628' : '#bfa07d',
+  };
+  const baseFloor = floorPalette[room.floorType] || floorPalette.wood;
+  const floorColor = isSmokeAlarm
+    ? '#dc2626'
+    : isHumidityWarn
+    ? '#3b82f6'
+    : isSelected
+    ? '#bfdbfe'
+    : baseFloor;
 
-  const floorColor = isSmokeAlarm ? '#dc2626' : isSelected ? '#bfdbfe' : defaultFloor;
-
-  const wallHeight = 1.65;
-  const wallT = 0.1;
+  const openings = room.openings || {};
 
   return (
     <group>
-      {/* Floor slab */}
+      {/* Room floor slab */}
       <mesh
         position={[rx, 0, rz]}
         receiveShadow
@@ -459,37 +808,49 @@ function RoomUnit({ room, devices, selectedRoomId, onSelectRoom, onToggleDevice,
           onSelectRoom(room.id);
         }}
       >
-        <boxGeometry args={[rw - 0.04, 0.12, rd - 0.04]} />
+        <boxGeometry args={[rw - 0.03, 0.12, rd - 0.03]} />
         <meshStandardMaterial color={floorColor} roughness={0.78} />
       </mesh>
 
-      {/* Architectural Walls with dark top section caps */}
-      <ArchitecturalWall
-        position={[rx, wallHeight / 2, rz - rd / 2 + wallT / 2]}
-        size={[rw, wallHeight, wallT]}
-        wallColor={wallColor}
-        capColor={capColor}
-      />
-      <ArchitecturalWall
-        position={[rx, wallHeight / 2, rz + rd / 2 - wallT / 2]}
-        size={[rw, wallHeight, wallT]}
-        wallColor={wallColor}
-        capColor={capColor}
-        opacity={0.35}
-      />
-      <ArchitecturalWall
-        position={[rx - rw / 2 + wallT / 2, wallHeight / 2, rz]}
-        size={[wallT, wallHeight, rd]}
-        wallColor={wallColor}
-        capColor={capColor}
-      />
-      <ArchitecturalWall
-        position={[rx + rw / 2 - wallT / 2, wallHeight / 2, rz]}
-        size={[wallT, wallHeight, rd]}
-        wallColor={wallColor}
-        capColor={capColor}
-        opacity={0.75}
-      />
+      {/* Real Segmented Walls with Openings (indoor rooms only) */}
+      {!room.isOutdoor && (
+        <>
+          <SegmentedWall
+            length={rw}
+            openings={openings.north}
+            position={[rx, 0, rz - rd / 2 + WALL_THICK / 2]}
+            wallColor={wallColor}
+            capColor={capColor}
+            frameColor={frameColor}
+          />
+          <SegmentedWall
+            length={rw}
+            openings={openings.south}
+            position={[rx, 0, rz + rd / 2 - WALL_THICK / 2]}
+            wallColor={wallColor}
+            capColor={capColor}
+            frameColor={frameColor}
+          />
+          <SegmentedWall
+            length={rd}
+            openings={openings.west}
+            position={[rx - rw / 2 + WALL_THICK / 2, 0, rz]}
+            rotationY={Math.PI / 2}
+            wallColor={wallColor}
+            capColor={capColor}
+            frameColor={frameColor}
+          />
+          <SegmentedWall
+            length={rd}
+            openings={openings.east}
+            position={[rx + rw / 2 - WALL_THICK / 2, 0, rz]}
+            rotationY={Math.PI / 2}
+            wallColor={wallColor}
+            capColor={capColor}
+            frameColor={frameColor}
+          />
+        </>
+      )}
 
       <RoomFurniture room={room} />
 
@@ -497,13 +858,15 @@ function RoomUnit({ room, devices, selectedRoomId, onSelectRoom, onToggleDevice,
         <DeviceFixture key={dev.id} device={dev} room={room} onToggle={onToggleDevice} />
       ))}
 
-      {/* Clean Minimal Floating Room Tag */}
-      <Html position={[rx, 2.08, rz]} center distanceFactor={14}>
+      {/* Minimal Architectural Floating Room Tag */}
+      <Html position={[rx, 2.25, rz]} center distanceFactor={17}>
         <div className={`room-pill-3d ${isSmokeAlarm ? 'alarm' : ''}`}>
-          <span>{room.name}</span>
+          <span>{room.shortName || room.name}</span>
           <span className="room-pill-temp">
             {isSmokeAlarm
               ? `${room.sensors.smoke} ppm`
+              : room.id === 'bathroom'
+              ? `%${room.sensors?.humidity}`
               : `${room.sensors?.temperature?.toFixed(1)}°C`}
           </span>
         </div>
@@ -542,7 +905,6 @@ export default function House3DScene({
         </div>
       )}
 
-      {/* Bottom Floating Scene & Camera Bars */}
       <div className="stage-footer">
         <div className="scene-bar">
           <button className="scene-pill-btn" onClick={() => onQuickScene('WELCOME_HOME')}>
@@ -569,36 +931,58 @@ export default function House3DScene({
         </div>
       </div>
 
-      <Canvas shadows camera={{ position: [9.8, 9.2, 11.4], fov: 40 }}>
+      <Canvas shadows camera={{ position: [11.5, 11.2, 13.8], fov: 39 }}>
         <color attach="background" args={[isDark ? '#141413' : '#eceae4']} />
         <hemisphereLight
           skyColor={isDark ? '#3f3f46' : '#ffffff'}
           groundColor={isDark ? '#18181b' : '#d6d3cd'}
-          intensity={isDark ? 0.55 : 0.78}
+          intensity={isDark ? 0.55 : 0.8}
         />
         <directionalLight
-          position={[9, 15, 10]}
-          intensity={isDark ? 0.85 : 1.1}
+          position={[11, 17, 12]}
+          intensity={isDark ? 0.88 : 1.12}
           castShadow
           shadow-mapSize={[2048, 2048]}
-          shadow-camera-left={-10}
-          shadow-camera-right={10}
-          shadow-camera-top={10}
-          shadow-camera-bottom={-10}
+          shadow-camera-left={-12}
+          shadow-camera-right={12}
+          shadow-camera-top={12}
+          shadow-camera-bottom={-12}
         />
 
-        {/* Matte Architectural Plinth Base */}
-        <mesh position={[-0.1, -0.1, 0.75]} receiveShadow>
-          <boxGeometry args={[10.8, 0.14, 9.6]} />
-          <meshStandardMaterial color={isDark ? '#1d1d1b' : '#e2dfd7'} roughness={0.9} />
+        {/* Ground Plinth Slab */}
+        <mesh position={[-0.2, -0.1, 1.1]} receiveShadow>
+          <boxGeometry args={[12.8, 0.14, 13.4]} />
+          <meshStandardMaterial color={isDark ? '#1d1d1b' : '#e2dfd7'} roughness={0.92} />
+        </mesh>
+
+        {/* West Courtyard Garden Bed nestled in the asymmetric recess */}
+        <group position={[-4.5, 0.0, 0.0]}>
+          <mesh receiveShadow>
+            <boxGeometry args={[2.5, 0.08, 1.5]} />
+            <meshStandardMaterial color={isDark ? '#273026' : '#9fb598'} roughness={0.95} />
+          </mesh>
+          <mesh position={[-0.7, 0.25, 0]} castShadow>
+            <dodecahedronGeometry args={[0.28, 0]} />
+            <meshStandardMaterial color="#4d7c5b" roughness={0.85} />
+          </mesh>
+          <mesh position={[0.4, 0.2, 0.15]} castShadow>
+            <dodecahedronGeometry args={[0.22, 0]} />
+            <meshStandardMaterial color="#5f8f69" roughness={0.85} />
+          </mesh>
+        </group>
+
+        {/* Exterior Front Entry Step */}
+        <mesh position={[4.3, -0.01, 3.15]} receiveShadow>
+          <boxGeometry args={[1.4, 0.09, 0.7]} />
+          <meshStandardMaterial color={isDark ? '#3f3f46' : '#cbd5e1'} roughness={0.85} />
         </mesh>
 
         <ContactShadows
-          position={[0, -0.17, 0.75]}
-          opacity={isDark ? 0.5 : 0.28}
-          scale={20}
+          position={[-0.2, -0.17, 1.1]}
+          opacity={isDark ? 0.5 : 0.26}
+          scale={24}
           blur={2.4}
-          far={5}
+          far={6}
         />
 
         {rooms.map((room) => (

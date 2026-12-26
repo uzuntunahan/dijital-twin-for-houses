@@ -367,6 +367,10 @@ export default function App() {
           twinService.triggerSmokeTest('kitchen');
           addToast('Mutfak duman alarmı tetiklendi (420 ppm).', 'error');
         }}
+        onTriggerHumidityTest={() => {
+          twinService.triggerHumidityTest('bathroom');
+          addToast('Banyo nem eşiği aşıldı (%82) — tahliye fanı başlatıldı.', 'info');
+        }}
         onClearAlerts={() => {
           twinService.clearAlerts();
           addToast('Alarmlar temizlendi.', 'info');

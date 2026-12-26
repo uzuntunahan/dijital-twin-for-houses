@@ -1,0 +1,50 @@
+[
+  {
+    "n": 1,
+    "bytes": 49,
+    "raw": 117133,
+    "group": 117181,
+    "digest": 49209,
+    "savingVsGroup": 58.01
+  },
+  {
+    "n": 4,
+    "bytes": 182,
+    "raw": 417100,
+    "group": 209077,
+    "digest": 49209,
+    "savingVsGroup": 76.46
+  },
+  {
+    "n": 8,
+    "bytes": 363,
+    "raw": 817100,
+    "group": 346711,
+    "digest": 49197,
+    "savingVsGroup": 85.81
+  },
+  {
+    "n": 20,
+    "bytes": 906,
+    "raw": 2017100,
+    "group": 737004,
+    "digest": 49209,
+    "savingVsGroup": 93.32
+  },
+  {
+    "n": 40,
+    "bytes": 1811,
+    "raw": 4017100,
+    "group": 1379970,
+    "digest": 49209,
+    "savingVsGroup": 96.43
+  },
+  {
+    "n": 100,
+    "bytes": 4526,
+    "raw": 10017100,
+    "group": 3331460,
+    "digest": 49209,
+    "savingVsGroup": 98.52
+  }
+]

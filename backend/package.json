@@ -5,7 +5,8 @@
   "private": true,
   "scripts": {
     "start": "node --no-warnings src/server.js",
-    "test": "node --no-warnings test/backend.test.js"
+    "test": "node --no-warnings test/backend.test.js",
+    "benchmark": "node --no-warnings scripts/runPaperBenchmarks.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

@@ -1,0 +1,2319 @@
+[
+  {
+    "id": 1,
+    "author": [
+      {
+        "given": "Wahyu Nur",
+        "family": "Hidayat",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya,Department of Informatics and Computer Engineering,Indonesia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Oktafian Sultan",
+        "family": "Hakim",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya,Department of Informatics and Computer Engineering,Indonesia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Sritrusta",
+        "family": "Sukaridhoto",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya,Department of Informatics and Computer Engineering,Indonesia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Muhammad Agus",
+        "family": "Zainuddin",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya,Department of Informatics and Computer Engineering,Indonesia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Agus",
+        "family": "Prayudi",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya,Department of Informatics and Computer Engineering,Indonesia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Cahyo",
+        "family": "Arissabarno",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya,Department of Informatics and Computer Engineering,Indonesia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Zacky Maulana",
+        "family": "Achmad",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya,Department of Informatics and Computer Engineering,Indonesia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Rizqi Putri Nourma",
+        "family": "Budiarti",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Universitas Nahdlatul Ulama Surabaya,Indonesia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "Digital Twin System for Smart Buildings Integrated with Blockchain and Mixed Reality Technology",
+    "venue": "2024 IEEE International Symposium on Consumer Technology (ISCT)",
+    "year": 2024,
+    "volume": null,
+    "issue": null,
+    "page": "339-345",
+    "doi": "10.1109/isct62336.2024.10791262"
+  },
+  {
+    "id": 2,
+    "author": [
+      {
+        "ORCID": "https://orcid.org/0000-0002-9020-0633",
+        "authenticated-orcid": false,
+        "given": "Fei",
+        "family": "Tao",
+        "sequence": "first",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0002-7630-2211",
+        "authenticated-orcid": false,
+        "given": "He",
+        "family": "Zhang",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Ang",
+        "family": "Liu",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "A. Y. C.",
+        "family": "Nee",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "Digital Twin in Industry: State-of-the-Art",
+    "venue": "IEEE Transactions on Industrial Informatics",
+    "year": 2019,
+    "volume": "15",
+    "issue": "4",
+    "page": "2405-2415",
+    "doi": "10.1109/tii.2018.2873186"
+  },
+  {
+    "id": 3,
+    "author": [
+      {
+        "given": "Calin",
+        "family": "Boje",
+        "sequence": "first",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Annie",
+        "family": "Guerriero",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Sylvain",
+        "family": "Kubicki",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Yacine",
+        "family": "Rezgui",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "Towards a semantic Construction Digital Twin: Directions for future research",
+    "venue": "Automation in Construction",
+    "year": 2020,
+    "volume": "114",
+    "issue": null,
+    "page": "103179",
+    "doi": "10.1016/j.autcon.2020.103179"
+  },
+  {
+    "id": 4,
+    "author": [
+      {
+        "given": "Anurag",
+        "family": "Verma",
+        "sequence": "first",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0001-5889-3911",
+        "authenticated-orcid": false,
+        "given": "Surya",
+        "family": "Prakash",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Vishal",
+        "family": "Srivastava",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0001-6152-5482",
+        "authenticated-orcid": false,
+        "given": "Anuj",
+        "family": "Kumar",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0002-8600-5907",
+        "authenticated-orcid": false,
+        "given": "Subhas Chandra",
+        "family": "Mukhopadhyay",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "Sensing, Controlling, and IoT Infrastructure in Smart Building: A Review",
+    "venue": "IEEE Sensors Journal",
+    "year": 2019,
+    "volume": "19",
+    "issue": "20",
+    "page": "9036-9046",
+    "doi": "10.1109/jsen.2019.2922409"
+  },
+  {
+    "id": 5,
+    "author": [
+      {
+        "given": "Mengda",
+        "family": "Jia",
+        "sequence": "first",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0001-5775-9163",
+        "authenticated-orcid": false,
+        "given": "Ali",
+        "family": "Komeily",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0001-7186-7806",
+        "authenticated-orcid": false,
+        "given": "Yueren",
+        "family": "Wang",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Ravi S.",
+        "family": "Srinivasan",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "Adopting Internet of Things for the development of smart buildings: A review of enabling technologies and applications",
+    "venue": "Automation in Construction",
+    "year": 2019,
+    "volume": "101",
+    "issue": null,
+    "page": "111-126",
+    "doi": "10.1016/j.autcon.2019.01.023"
+  },
+  {
+    "id": 6,
+    "author": [
+      {
+        "given": "Davit",
+        "family": "Marikyan",
+        "sequence": "first",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0003-0799-491X",
+        "authenticated-orcid": false,
+        "given": "Savvas",
+        "family": "Papagiannidis",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0003-4294-458X",
+        "authenticated-orcid": false,
+        "given": "Eleftherios",
+        "family": "Alamanos",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "A systematic review of the smart home literature: A user perspective",
+    "venue": "Technological Forecasting and Social Change",
+    "year": 2019,
+    "volume": "138",
+    "issue": null,
+    "page": "139-154",
+    "doi": "10.1016/j.techfore.2018.08.015"
+  },
+  {
+    "id": 7,
+    "author": [
+      {
+        "ORCID": "https://orcid.org/0000-0002-8420-0119",
+        "authenticated-orcid": false,
+        "given": "Abdul Salam",
+        "family": "Shah",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "Department of Computer Engineering, University of Kuala Lumpur (UniKl-MIIT), 1016 Jalan Sultan Ismail, Kuala Lumpur 50250, Malaysia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Haidawati",
+        "family": "Nasir",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Department of Computer Engineering, University of Kuala Lumpur (UniKl-MIIT), 1016 Jalan Sultan Ismail, Kuala Lumpur 50250, Malaysia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Muhammad",
+        "family": "Fayaz",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Department of Computer Engineering, Jeju National University, Jejusi 63243, Korea"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Adidah",
+        "family": "Lajis",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Department of Computer Engineering, University of Kuala Lumpur (UniKl-MIIT), 1016 Jalan Sultan Ismail, Kuala Lumpur 50250, Malaysia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0002-9149-328X",
+        "authenticated-orcid": false,
+        "given": "Asadullah",
+        "family": "Shah",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Department of Information Systems, Kulliyyah of ICT, International Islamic University Malaysia (IIUM), Gombak Campus, Kuala Lumpur 50728, Malaysia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "A Review on Energy Consumption Optimization Techniques in IoT Based Smart Building Environments",
+    "venue": "Information",
+    "year": 2019,
+    "volume": "10",
+    "issue": "3",
+    "page": "108",
+    "doi": "10.3390/info10030108"
+  },
+  {
+    "id": 8,
+    "author": [
+      {
+        "ORCID": "https://orcid.org/0000-0002-2537-5955",
+        "authenticated-orcid": false,
+        "given": "Cristina",
+        "family": "Stolojescu-Crisan",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "Communication Department, Politehnica University of Timisoara, 300223 Timișoara, Romania"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Calin",
+        "family": "Crisan",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "SafeFleet Telematics, 300223 Timisoara, Romania"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Bogdan-Petru",
+        "family": "Butunoi",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Computer Science Department, West University of Timisoara, 300223 Timișoara, Romania"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "An IoT-Based Smart Home Automation System",
+    "venue": "Sensors",
+    "year": 2021,
+    "volume": "21",
+    "issue": "11",
+    "page": "3784",
+    "doi": "10.3390/s21113784"
+  },
+  {
+    "id": 9,
+    "author": [
+      {
+        "given": "Carlos",
+        "family": "Ramonell",
+        "sequence": "first",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Rolando",
+        "family": "Chacón",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Héctor",
+        "family": "Posada",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "Knowledge graph-based data integration system for digital twins of built assets",
+    "venue": "Automation in Construction",
+    "year": 2023,
+    "volume": "156",
+    "issue": null,
+    "page": "105109",
+    "doi": "10.1016/j.autcon.2023.105109"
+  },
+  {
+    "id": 10,
+    "author": [
+      {
+        "given": "Ahmad",
+        "family": "AlSaggaf",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "Department of Civil Engineering, University of Ottawa, Ottawa, ON, Canada"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Ahmad",
+        "family": "Jrade",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Department of Civil Engineering, University of Ottawa, Ottawa, ON, Canada"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "ArcSPAT: an integrated building information modeling (BIM) and geographic information system (GIS) model for site layout planning",
+    "venue": "International Journal of Construction Management",
+    "year": 2021,
+    "volume": "23",
+    "issue": "3",
+    "page": "505-527",
+    "doi": "10.1080/15623599.2021.1894071"
+  },
+  {
+    "id": 11,
+    "author": [
+      {
+        "given": "Konstantina",
+        "family": "Siountri",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "University of Piraeus, Greece & University of the Aegean, Greece"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Emmanouil",
+        "family": "Skondras",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "University of Piraeus, Greece"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Dimitrios D.",
+        "family": "Vergados",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "University of Piraeus, Greece"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "Developing Smart Buildings Using Blockchain, Internet of Things, and Building Information Modeling",
+    "venue": "International Journal of Interdisciplinary Telecommunications and Networking",
+    "year": 2020,
+    "volume": "12",
+    "issue": "3",
+    "page": "1-15",
+    "doi": "10.4018/ijitn.2020070101"
+  },
+  {
+    "id": 12,
+    "author": [
+      {
+        "ORCID": "https://orcid.org/0000-0002-5123-2608",
+        "authenticated-orcid": false,
+        "given": "Oscar",
+        "family": "Novo",
+        "sequence": "first",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "Blockchain Meets IoT: An Architecture for Scalable Access Management in IoT",
+    "venue": "IEEE Internet of Things Journal",
+    "year": 2018,
+    "volume": "5",
+    "issue": "2",
+    "page": "1184-1195",
+    "doi": "10.1109/jiot.2018.2812239"
+  },
+  {
+    "id": 13,
+    "author": [
+      {
+        "ORCID": "https://orcid.org/0000-0002-3248-5909",
+        "authenticated-orcid": false,
+        "given": "Yuanyu",
+        "family": "Zhang",
+        "sequence": "first",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0001-9785-8350",
+        "authenticated-orcid": false,
+        "given": "Shoji",
+        "family": "Kasahara",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0002-8448-705X",
+        "authenticated-orcid": false,
+        "given": "Yulong",
+        "family": "Shen",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0001-9739-1930",
+        "authenticated-orcid": false,
+        "given": "Xiaohong",
+        "family": "Jiang",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0003-3236-3036",
+        "authenticated-orcid": false,
+        "given": "Jianxiong",
+        "family": "Wan",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "Smart Contract-Based Access Control for the Internet of Things",
+    "venue": "IEEE Internet of Things Journal",
+    "year": 2019,
+    "volume": "6",
+    "issue": "2",
+    "page": "1594-1605",
+    "doi": "10.1109/jiot.2018.2847705"
+  },
+  {
+    "id": 14,
+    "author": [
+      {
+        "given": "Quanqing",
+        "family": "Xu",
+        "sequence": "first",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Zhaozheng",
+        "family": "He",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Zengxiang",
+        "family": "Li",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Mingzbhong",
+        "family": "Xiao",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Rick Siow Mong",
+        "family": "Goh",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Yongjun",
+        "family": "Li",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "An effective blockchain-based, decentralized application for smart building system management",
+    "venue": "Real-Time Data Analytics for Large Scale Sensor Data",
+    "year": 2020,
+    "volume": null,
+    "issue": null,
+    "page": "157-181",
+    "doi": "10.1016/b978-0-12-818014-3.00008-5"
+  },
+  {
+    "id": 15,
+    "author": [
+      {
+        "given": "Olivier",
+        "family": "Van Cutsem",
+        "sequence": "first",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "David",
+        "family": "Ho Dac",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Pol",
+        "family": "Boudou",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Maher",
+        "family": "Kayal",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "Cooperative energy management of a community of smart-buildings: A Blockchain approach",
+    "venue": "International Journal of Electrical Power &amp; Energy Systems",
+    "year": 2020,
+    "volume": "117",
+    "issue": null,
+    "page": "105643",
+    "doi": "10.1016/j.ijepes.2019.105643"
+  },
+  {
+    "id": 16,
+    "author": [
+      {
+        "ORCID": "https://orcid.org/0000-0002-2691-1748",
+        "authenticated-orcid": false,
+        "given": "Anichur",
+        "family": "Rahman",
+        "sequence": "first",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0002-7450-0185",
+        "authenticated-orcid": false,
+        "given": "Mostofa Kamal",
+        "family": "Nasir",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0002-7759-3428",
+        "authenticated-orcid": false,
+        "given": "Ziaur",
+        "family": "Rahman",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0003-4842-0613",
+        "authenticated-orcid": false,
+        "given": "Amir",
+        "family": "Mosavi",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0002-6605-498X",
+        "authenticated-orcid": false,
+        "given": "Shahab",
+        "family": "S",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0002-9327-7345",
+        "authenticated-orcid": false,
+        "given": "Behrouz",
+        "family": "Minaei-Bidgoli",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "DistBlockBuilding: A Distributed Blockchain-Based SDN-IoT Network for Smart Building Management",
+    "venue": "IEEE Access",
+    "year": 2020,
+    "volume": "8",
+    "issue": null,
+    "page": "140008-140018",
+    "doi": "10.1109/access.2020.3012435"
+  },
+  {
+    "id": 17,
+    "author": [
+      {
+        "given": "Muhammad",
+        "family": "Saeed",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "Department of Computer Science, University of Engineering and Technology, Taxila 47050, Pakistan"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0002-3143-689X",
+        "authenticated-orcid": false,
+        "given": "Rashid",
+        "family": "Amin",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Department of Computer Science, University of Engineering and Technology, Taxila 47050, Pakistan"
+          },
+          {
+            "name": "Department of Computer Science, University of Chakwal, Chakwal 48800, Pakistan"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Muhammad",
+        "family": "Aftab",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Department of Computer Science, University of Engineering and Technology, Taxila 47050, Pakistan"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Naeem",
+        "family": "Ahmed",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Department of Computer Science, University of Engineering and Technology, Taxila 47050, Pakistan"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "Trust Management Technique Using Blockchain in Smart Building",
+    "venue": "The 7th International Electrical Engineering Conference",
+    "year": 2022,
+    "volume": null,
+    "issue": null,
+    "page": "24",
+    "doi": "10.3390/engproc2022020024"
+  },
+  {
+    "id": 18,
+    "author": [
+      {
+        "ORCID": "https://orcid.org/0000-0001-7349-8557",
+        "authenticated-orcid": false,
+        "given": "Habib",
+        "family": "Sadri",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "Department of Construction Engineering and Lighting Science, School of Engineering, Jönköping University, Gjuterigatan 5, 551 11 Jönköping, Sweden"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0003-4288-9904",
+        "authenticated-orcid": false,
+        "given": "Ibrahim",
+        "family": "Yitmen",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Department of Construction Engineering and Lighting Science, School of Engineering, Jönköping University, Gjuterigatan 5, 551 11 Jönköping, Sweden"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0002-3059-4204",
+        "authenticated-orcid": false,
+        "given": "Lavinia Chiara",
+        "family": "Tagliabue",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Department of Computer Science, University of Turin, Corso Svizzera 185, 10149 Turin, Italy"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Florian",
+        "family": "Westphal",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Department of Computer Science, School of Engineering, Jönköping University, Gjuterigatan 5, 551 11 Jönköping, Sweden"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0003-3903-6126",
+        "authenticated-orcid": false,
+        "given": "Algan",
+        "family": "Tezel",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "School of Engineering and Applied Science, Aston University, Birmingham B4 7ET, UK"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Afshin",
+        "family": "Taheri",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Pythagoras AB, Söder Mälarstrand 27B, 118 25 Stockholm, Sweden"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0001-9869-4474",
+        "authenticated-orcid": false,
+        "given": "Goran",
+        "family": "Sibenik",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Institute of Building and Industrial Construction, Integrated Planning and Industrial Construction, Vienna University of Technology, 1040 Vienna, Austria"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "Integration of Blockchain and Digital Twins in the Smart Built Environment Adopting Disruptive Technologies—A Systematic Review",
+    "venue": "Sustainability",
+    "year": 2023,
+    "volume": "15",
+    "issue": "4",
+    "page": "3713",
+    "doi": "10.3390/su15043713"
+  },
+  {
+    "id": 19,
+    "author": [
+      {
+        "ORCID": "https://orcid.org/0000-0002-5536-7059",
+        "authenticated-orcid": false,
+        "given": "Bai",
+        "family": "Liu",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "College of Computer Science, Hubei University of Technology, Wuhan, China"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0009-0002-5514-2308",
+        "authenticated-orcid": false,
+        "given": "Xueyan",
+        "family": "Yao",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "College of Computer Science, Hubei University of Technology, Wuhan, China"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Kuikui",
+        "family": "Guo",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "College of Computer Science, Hubei University of Technology, Wuhan, China"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Pengda",
+        "family": "Zhu",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "College of Computer Science, Hubei University of Technology, Wuhan, China"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "Consortium Blockchain Based Lightweight Message Authentication and Auditing in Smart Home",
+    "venue": "IEEE Access",
+    "year": 2023,
+    "volume": "11",
+    "issue": null,
+    "page": "68473-68485",
+    "doi": "10.1109/access.2023.3293401"
+  },
+  {
+    "id": 20,
+    "author": [
+      {
+        "given": "Agus",
+        "family": "Prayudi",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya, Jl. Raya ITS, Keputih, Kec. Sukolilo,Department of Electrical Engineering,Surabaya,Indonesia,60111"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Sritrusta",
+        "family": "Sukaridhoto",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya, Jl. Raya ITS, Keputih, Kec. Sukolilo,Department of Information and Computer Engineering,Surabaya,Indonesia,60111"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Udin Harun Al",
+        "family": "Rasyid",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya, Jl. Raya ITS, Keputih, Kec. Sukolilo,Department of Information and Computer Engineering,Surabaya,Indonesia,60111"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Rizqi Putri Nourma",
+        "family": "Budiarti",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Information System, Universitas Nahdlatul Ulama Surabaya, Jl. Raya Jemursari No.57, Jemur Wonosari, Kec. Wonocolo,Surabaya,Indonesia,60237"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Oktafian Sultan",
+        "family": "Hakim",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya, Jl. Raya ITS, Keputih, Kec. Sukolilo,Department of Information and Computer Engineering,Surabaya,Indonesia,60111"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "Implementation of Private Blockchain Extension on Open Source IoT Platform using Hyperledger Besu",
+    "venue": "2023 International Electronics Symposium (IES)",
+    "year": 2023,
+    "volume": null,
+    "issue": null,
+    "page": "507-513",
+    "doi": "10.1109/ies59143.2023.10242464"
+  },
+  {
+    "id": 21,
+    "author": [
+      {
+        "given": "Andrej",
+        "family": "Gono",
+        "sequence": "first",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Ivo",
+        "family": "Pisařovic",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Martin",
+        "family": "Zejda",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Jaromír",
+        "family": "Landa",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "David",
+        "family": "Procházka",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "Improving IoT Management with Blockchain: Smart Home Access Control",
+    "venue": "European Journal of Business Science and Technology",
+    "year": 2024,
+    "volume": "10",
+    "issue": "2",
+    "page": "225-241",
+    "doi": "10.11118/ejobsat.2024.012"
+  },
+  {
+    "id": 22,
+    "author": [
+      {
+        "ORCID": "https://orcid.org/0000-0001-7349-8557",
+        "authenticated-orcid": false,
+        "given": "Habib",
+        "family": "Sadri",
+        "sequence": "first",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "AI-driven integration of digital twins and blockchain for smart building management systems: A multi-stage empirical study",
+    "venue": "Journal of Building Engineering",
+    "year": 2025,
+    "volume": "105",
+    "issue": null,
+    "page": "112439",
+    "doi": "10.1016/j.jobe.2025.112439"
+  },
+  {
+    "id": 23,
+    "author": [
+      {
+        "given": "Cahyo",
+        "family": "Arissabarno",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya,Department of Informatics and Computer Engineering,Indonesia"
+          }
+        ],
+        "role": [
+          {
+            "role": "author",
+            "vocabulary": "crossref"
+          }
+        ]
+      },
+      {
+        "given": "Zacky Maulana",
+        "family": "Achmad",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya,Department of Informatics and Computer Engineering,Indonesia"
+          }
+        ],
+        "role": [
+          {
+            "role": "author",
+            "vocabulary": "crossref"
+          }
+        ]
+      },
+      {
+        "given": "Maretha",
+        "family": "Ruswiansari",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya,Department of Informatics and Computer Engineering,Indonesia"
+          }
+        ],
+        "role": [
+          {
+            "role": "author",
+            "vocabulary": "crossref"
+          }
+        ]
+      },
+      {
+        "given": "Achmad Fatrian",
+        "family": "Romadhoni",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya,Department of Informatics and Computer Engineering,Indonesia"
+          }
+        ],
+        "role": [
+          {
+            "role": "author",
+            "vocabulary": "crossref"
+          }
+        ]
+      },
+      {
+        "given": "Naufal Adi",
+        "family": "Satrio",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya,Department of Informatics and Computer Engineering,Indonesia"
+          }
+        ],
+        "role": [
+          {
+            "role": "author",
+            "vocabulary": "crossref"
+          }
+        ]
+      },
+      {
+        "given": "Rizqi Putri Nourma",
+        "family": "Budiarti",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Universitas Nahdlatul Ulama Surabaya,Indonesia"
+          }
+        ],
+        "role": [
+          {
+            "role": "author",
+            "vocabulary": "crossref"
+          }
+        ]
+      },
+      {
+        "given": "Sritrusta",
+        "family": "Sukaridhoto",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya,Department of Informatics and Computer Engineering,Indonesia"
+          }
+        ],
+        "role": [
+          {
+            "role": "author",
+            "vocabulary": "crossref"
+          }
+        ]
+      }
+    ],
+    "title": "Blockchain Integration for Mixed Reality Based Smart Lab Systems",
+    "venue": "2023 International Electronics Symposium (IES)",
+    "year": 2023,
+    "volume": null,
+    "issue": null,
+    "page": "211-217",
+    "doi": "10.1109/ies59143.2023.10242494"
+  },
+  {
+    "id": 24,
+    "author": [
+      {
+        "given": "Zacky Maulana",
+        "family": "Achmad",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya,Department of Informatics Engineering,Surabaya,Indonesia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Sritrusta",
+        "family": "Sukaridhoto",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya,Department of Informatics Engineering,Surabaya,Indonesia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Maretha",
+        "family": "Ruswiansari",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya,Department of Informatics Engineering,Surabaya,Indonesia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Cahyo",
+        "family": "Arissabarno",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya,Department of Informatics Engineering,Surabaya,Indonesia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Achmad Fatrian",
+        "family": "Romadhoni",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya,Department of Informatics Engineering,Surabaya,Indonesia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Agus",
+        "family": "Prayudi",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya,Department of Electronics Engineering,Surabaya,Indonesia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Rizqi Putri Nourma",
+        "family": "Budiarti",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Universitas Nahdlatul Ulama Surabaya,Department of Informatics Engineering,Surabaya,Indonesia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "Integration Mixed Reality with Internet of Things by Using Magic Leap",
+    "venue": "2023 10th International Conference on Electrical Engineering, Computer Science and Informatics (EECSI)",
+    "year": 2023,
+    "volume": null,
+    "issue": null,
+    "page": "661-666",
+    "doi": "10.1109/eecsi59885.2023.10295629"
+  },
+  {
+    "id": 25,
+    "author": [
+      {
+        "given": "Furqonudin",
+        "family": "Toreh",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "Jl. Raya ITS,Politeknik Elektronika Negeri Surabaya,Department of Information and Computer Engineering,Surabaya,Indonesia,60111"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Maretha",
+        "family": "Ruswiansari",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Jl. Raya ITS,Politeknik Elektronika Negeri Surabaya,Department of Information and Computer Engineering,Surabaya,Indonesia,60111"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Rizqi Putri",
+        "family": "Nourma Budiarti",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Universitas Nahdlatul Ulama Surabaya,Information System,Surabaya,Indonesia,60237"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Sritrusta",
+        "family": "Sukaridhoto",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Jl. Raya ITS,Politeknik Elektronika Negeri Surabaya,Department of Information and Computer Engineering,Surabaya,Indonesia,60111"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Cahyo",
+        "family": "Arissabarno",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Jl. Raya ITS,Politeknik Elektronika Negeri Surabaya,Department of Information and Computer Engineering,Surabaya,Indonesia,60111"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Agus",
+        "family": "Prayudi",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Jl. Raya ITS,Politeknik Elektronika Negeri Surabaya,Department of Information and Computer Engineering,Surabaya,Indonesia,60111"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "Implementation of Smart Lab Using Speech Recognition in Indonesian Language to Control IoT Devices Integrated with Mixed Reality",
+    "venue": "2023 10th International Conference on Electrical Engineering, Computer Science and Informatics (EECSI)",
+    "year": 2023,
+    "volume": null,
+    "issue": null,
+    "page": "418-423",
+    "doi": "10.1109/eecsi59885.2023.10295878"
+  },
+  {
+    "id": 26,
+    "author": [
+      {
+        "given": "Kirana",
+        "family": "Hanfati",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya,Department of Informatics and Computer Engineering"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Sritrusta",
+        "family": "Sukaridhoto",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya,Department of Informatics and Computer Engineering"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Dwi Kurnia",
+        "family": "Basuki",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya,Department of Informatics and Computer Engineering"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Rizqi",
+        "family": "Putri Nourma Budiarti",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Universitas Nahdlatul Ulama,Surabaya,Indonesia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Evianita Dewi",
+        "family": "Fajrianti",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya,Department of Informatics and Computer Engineering"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Ilham",
+        "family": "Achmad Al Hafidz",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Politeknik Elektronika Negeri Surabaya,Department of Informatics and Computer Engineering"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "Design and Implementation of WebXR Health Learning Module Application",
+    "venue": "2022 International Electronics Symposium (IES)",
+    "year": 2022,
+    "volume": null,
+    "issue": null,
+    "page": "632-637",
+    "doi": "10.1109/ies55876.2022.9888325"
+  },
+  {
+    "id": 27,
+    "author": [
+      {
+        "ORCID": "https://orcid.org/0000-0003-2072-3313",
+        "authenticated-orcid": false,
+        "given": "Abdullah",
+        "family": "Varlık",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "Engineering Faculty, Geomatics Engineering, Necmettin Erbakan University, Konya 42140, Turkey"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0002-6638-3513",
+        "authenticated-orcid": false,
+        "given": "İsmail",
+        "family": "Dursun",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "General Directorate of Land Registry and Cadastre, Ankara 06420, Turkey"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "Three-Dimensional Web-Based Client Presentation of Integrated BIM and GIS for Smart Cities",
+    "venue": "Buildings",
+    "year": 2024,
+    "volume": "14",
+    "issue": "9",
+    "page": "3021",
+    "doi": "10.3390/buildings14093021"
+  },
+  {
+    "id": 29,
+    "author": [
+      {
+        "given": "Bayan Ibrahimm",
+        "family": "Alabdullah",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "Department of Information Systems, College of Computer and Information Sciences, Princess Nourah bint Abdulrahman University, P.O. Box 84428, Riyadh 11671, Saudi Arabia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Hira",
+        "family": "Ansar",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Department of Computer Science, Air University, E-9, Islamabad 44000, Pakistan"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0001-8361-6561",
+        "authenticated-orcid": false,
+        "given": "Naif Al",
+        "family": "Mudawi",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Department of Computer Science, College of Computer Science and Information System, Najran University, Najran 55461, Saudi Arabia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Abdulwahab",
+        "family": "Alazeb",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Department of Computer Science, College of Computer Science and Information System, Najran University, Najran 55461, Saudi Arabia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Abdullah",
+        "family": "Alshahrani",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Department of Computer Science and Artificial Intelligence, College of Computer Science and Engineering, University of Jeddah, Jeddah 21589, Saudi Arabia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0003-1082-513X",
+        "authenticated-orcid": false,
+        "given": "Saud S.",
+        "family": "Alotaibi",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Information Systems Department, Umm Al-Qura University, Makkah 24382, Saudi Arabia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Ahmad",
+        "family": "Jalal",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Department of Computer Science, Air University, E-9, Islamabad 44000, Pakistan"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "title": "Smart Home Automation-Based Hand Gesture Recognition Using Feature Fusion and Recurrent Neural Network",
+    "venue": "Sensors",
+    "year": 2023,
+    "volume": "23",
+    "issue": "17",
+    "page": "7523",
+    "doi": "10.3390/s23177523"
+  },
+  {
+    "id": 30,
+    "author": [
+      {
+        "given": "Dejana T.",
+        "family": "Vojnak",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "VI&#x0160;ER,Vojvode Stepe 283,Belgrade,Serbia"
+          }
+        ],
+        "role": [
+          {
+            "role": "author",
+            "vocabulary": "crossref"
+          }
+        ]
+      },
+      {
+        "given": "Borislav S.",
+        "family": "Ðorđević",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Institute Mihajlo Pupin, University of Belgrade,Volgina 15,Belgrade,Serbia"
+          }
+        ],
+        "role": [
+          {
+            "role": "author",
+            "vocabulary": "crossref"
+          }
+        ]
+      },
+      {
+        "given": "Valentina V.",
+        "family": "Timčenko",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Institute Mihajlo Pupin, School of Electrical Engineering, University of Belgrade,Volgina 15,Belgrade,Serbia"
+          }
+        ],
+        "role": [
+          {
+            "role": "author",
+            "vocabulary": "crossref"
+          }
+        ]
+      },
+      {
+        "given": "Svetlana M.",
+        "family": "Štrbac",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "VI&#x0160;ER,Vojvode Stepe 283,Belgrade,Serbia"
+          }
+        ],
+        "role": [
+          {
+            "role": "author",
+            "vocabulary": "crossref"
+          }
+        ]
+      }
+    ],
+    "title": "Performance Comparison of the type-2 hypervisor VirtualBox and VMWare Workstation",
+    "venue": "2019 27th Telecommunications Forum (TELFOR)",
+    "year": 2019,
+    "volume": null,
+    "issue": null,
+    "page": "1-4",
+    "doi": "10.1109/telfor48224.2019.8971213"
+  }
+]

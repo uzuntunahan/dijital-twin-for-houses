@@ -164,6 +164,15 @@ Off-chain SQLite'taki son mühürlenmiş batch kayıtlarının güncel SHA-256 �
 ### `POST /api/demo/tamper`
 Deneysel bütünlük testi ve sunum demosu için SQLite'taki geçmiş bir sensör kaydını kasıtlı olarak değiştirir. Sonrasında `POST /api/blockchain/verify` çağrıldığında `integrityStatus: "TAMPERED"` dönmelidir.
 
+### `POST /api/demo/smoke`
+Mutfakta duman anomalisini (`420 ppm > 300 ppm`) simüle ederek `CRITICAL` alarm ve otomatik akıllı priz (`kitchen_plug`) güvenlik kesmesini tetikler.
+
+### `POST /api/demo/humidity`
+Banyoda yüksek nem anomalisini (`%82 >= %75`) simüle ederek `WARNING` alarm ve otomatik nem tahliye fanı (`bathroom_fan`) başlatma kuralını tetikler.
+
+### `POST /api/demo/restore`
+Manipüle edilen SQLite satırlarını orijinal değerlerine döndürür, duman/nem alarmlarını temizler ve blokzincir bütünlüğünü yeniden doğrular.
+
 **Request Body:**
 ```json
 {

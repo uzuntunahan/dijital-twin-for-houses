@@ -182,6 +182,13 @@ function createDatabase(dbFilePath) {
 
     seedDevicesFromConfig(devicesConfig) {
       const now = new Date().toISOString();
+      const validIds = devicesConfig.map((d) => d.id);
+      if (validIds.length > 0) {
+        const placeholders = validIds.map(() => "?").join(", ");
+        db.prepare(`DELETE FROM devices WHERE id NOT IN (${placeholders})`).run(
+          ...validIds
+        );
+      }
       for (const dev of devicesConfig) {
         insertDeviceIfMissingStmt.run(
           dev.id,

@@ -8,6 +8,11 @@ build/
 # Environment & secrets
 .env
 .env.local
+.env.*
+
+# Node / Vite / Test outputs
+.vite/
+coverage/
 
 # Local SQLite databases
 backend/data/
@@ -27,7 +32,31 @@ blockchain/typechain-types/
 blockchain/deployed/
 blockchain/.hardhat-local/
 
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+
+# Archives & generated report binaries / Office lock files
+*.zip
+~$*.docx
+~$*.doc
+~$*.xlsx
+~$*.pptx
+report/*.docx
+report/*.pdf
+
+# Temp files
+*.tmp
+*.bak
+*.swp
+
 # OS / Editor
 .DS_Store
 Thumbs.db
+desktop.ini
 .vscode/
+.idea/

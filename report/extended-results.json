@@ -1,0 +1,423 @@
+{
+  "date": "2026-12-23T15:05:34.828Z",
+  "roles": [
+    {
+      "role": "GUEST",
+      "id": "living_light",
+      "before": true,
+      "after": false,
+      "status": 200
+    },
+    {
+      "role": "GUEST",
+      "id": "living_ac",
+      "before": false,
+      "after": false,
+      "status": 403
+    },
+    {
+      "role": "GUEST",
+      "id": "kitchen_light",
+      "before": false,
+      "after": true,
+      "status": 200
+    },
+    {
+      "role": "GUEST",
+      "id": "kitchen_plug",
+      "before": true,
+      "after": true,
+      "status": 403
+    },
+    {
+      "role": "GUEST",
+      "id": "bedroom_light",
+      "before": false,
+      "after": true,
+      "status": 200
+    },
+    {
+      "role": "GUEST",
+      "id": "bedroom_ac",
+      "before": false,
+      "after": false,
+      "status": 403
+    },
+    {
+      "role": "GUEST",
+      "id": "entrance_light",
+      "before": true,
+      "after": false,
+      "status": 200
+    },
+    {
+      "role": "GUEST",
+      "id": "entrance_lock",
+      "before": true,
+      "after": true,
+      "status": 403
+    },
+    {
+      "role": "RESIDENT",
+      "id": "living_light",
+      "before": false,
+      "after": true,
+      "status": 200
+    },
+    {
+      "role": "RESIDENT",
+      "id": "living_ac",
+      "before": false,
+      "after": true,
+      "status": 200
+    },
+    {
+      "role": "RESIDENT",
+      "id": "kitchen_light",
+      "before": true,
+      "after": false,
+      "status": 200
+    },
+    {
+      "role": "RESIDENT",
+      "id": "kitchen_plug",
+      "before": true,
+      "after": false,
+      "status": 200
+    },
+    {
+      "role": "RESIDENT",
+      "id": "bedroom_light",
+      "before": true,
+      "after": false,
+      "status": 200
+    },
+    {
+      "role": "RESIDENT",
+      "id": "bedroom_ac",
+      "before": false,
+      "after": true,
+      "status": 200
+    },
+    {
+      "role": "RESIDENT",
+      "id": "entrance_light",
+      "before": false,
+      "after": true,
+      "status": 200
+    },
+    {
+      "role": "RESIDENT",
+      "id": "entrance_lock",
+      "before": true,
+      "after": true,
+      "status": 403
+    },
+    {
+      "role": "ADMIN",
+      "id": "living_light",
+      "before": true,
+      "after": false,
+      "status": 200
+    },
+    {
+      "role": "ADMIN",
+      "id": "living_ac",
+      "before": true,
+      "after": false,
+      "status": 200
+    },
+    {
+      "role": "ADMIN",
+      "id": "kitchen_light",
+      "before": false,
+      "after": true,
+      "status": 200
+    },
+    {
+      "role": "ADMIN",
+      "id": "kitchen_plug",
+      "before": false,
+      "after": true,
+      "status": 200
+    },
+    {
+      "role": "ADMIN",
+      "id": "bedroom_light",
+      "before": false,
+      "after": true,
+      "status": 200
+    },
+    {
+      "role": "ADMIN",
+      "id": "bedroom_ac",
+      "before": true,
+      "after": false,
+      "status": 200
+    },
+    {
+      "role": "ADMIN",
+      "id": "entrance_light",
+      "before": true,
+      "after": false,
+      "status": 200
+    },
+    {
+      "role": "ADMIN",
+      "id": "entrance_lock",
+      "before": true,
+      "after": false,
+      "status": 200
+    }
+  ],
+  "scenes": [
+    {
+      "role": "GUEST",
+      "count": 4,
+      "on": [
+        "living_ac",
+        "kitchen_plug",
+        "bedroom_ac"
+      ],
+      "locked": false
+    },
+    {
+      "role": "RESIDENT",
+      "count": 7,
+      "on": [],
+      "locked": false
+    },
+    {
+      "role": "ADMIN",
+      "count": 8,
+      "on": [],
+      "locked": true
+    }
+  ],
+  "ac": [
+    [
+      12,
+      16,
+      1210
+    ],
+    [
+      16,
+      16,
+      1210
+    ],
+    [
+      20,
+      20,
+      1210
+    ],
+    [
+      23,
+      23,
+      1210
+    ],
+    [
+      27,
+      27,
+      1210
+    ],
+    [
+      30,
+      30,
+      1210
+    ],
+    [
+      35,
+      30,
+      1210
+    ]
+  ],
+  "lights": [
+    [
+      0,
+      0,
+      10
+    ],
+    [
+      5,
+      5,
+      12.4
+    ],
+    [
+      10,
+      10,
+      12.4
+    ],
+    [
+      25,
+      25,
+      16
+    ],
+    [
+      50,
+      50,
+      22
+    ],
+    [
+      75,
+      75,
+      28
+    ],
+    [
+      100,
+      100,
+      34
+    ]
+  ],
+  "batches": [
+    {
+      "size": 4,
+      "repeat": 1,
+      "batchId": 2,
+      "clean": 2.724,
+      "changed": 2.561,
+      "restored": 2.73
+    },
+    {
+      "size": 4,
+      "repeat": 2,
+      "batchId": 3,
+      "clean": 2.671,
+      "changed": 2.728,
+      "restored": 2.476
+    },
+    {
+      "size": 4,
+      "repeat": 3,
+      "batchId": 4,
+      "clean": 2.569,
+      "changed": 2.426,
+      "restored": 3.619
+    },
+    {
+      "size": 8,
+      "repeat": 1,
+      "batchId": 5,
+      "clean": 2.405,
+      "changed": 3.194,
+      "restored": 2.886
+    },
+    {
+      "size": 8,
+      "repeat": 2,
+      "batchId": 6,
+      "clean": 2.431,
+      "changed": 2.825,
+      "restored": 2.867
+    },
+    {
+      "size": 8,
+      "repeat": 3,
+      "batchId": 7,
+      "clean": 2.424,
+      "changed": 2.392,
+      "restored": 2.887
+    },
+    {
+      "size": 20,
+      "repeat": 1,
+      "batchId": 8,
+      "clean": 2.715,
+      "changed": 2.313,
+      "restored": 2.944
+    },
+    {
+      "size": 20,
+      "repeat": 2,
+      "batchId": 9,
+      "clean": 2.528,
+      "changed": 2.434,
+      "restored": 2.89
+    },
+    {
+      "size": 20,
+      "repeat": 3,
+      "batchId": 10,
+      "clean": 2.341,
+      "changed": 2.768,
+      "restored": 2.723
+    },
+    {
+      "size": 40,
+      "repeat": 1,
+      "batchId": 11,
+      "clean": 2.752,
+      "changed": 3.209,
+      "restored": 2.279
+    },
+    {
+      "size": 40,
+      "repeat": 2,
+      "batchId": 12,
+      "clean": 2.954,
+      "changed": 2.507,
+      "restored": 2.408
+    },
+    {
+      "size": 40,
+      "repeat": 3,
+      "batchId": 13,
+      "clean": 2.746,
+      "changed": 2.344,
+      "restored": 2.779
+    },
+    {
+      "size": 100,
+      "repeat": 1,
+      "batchId": 14,
+      "clean": 2.798,
+      "changed": 2.655,
+      "restored": 3.235
+    },
+    {
+      "size": 100,
+      "repeat": 2,
+      "batchId": 15,
+      "clean": 3.053,
+      "changed": 3.1,
+      "restored": 2.353
+    },
+    {
+      "size": 100,
+      "repeat": 3,
+      "batchId": 16,
+      "clean": 3.725,
+      "changed": 2.597,
+      "restored": 3.063
+    }
+  ],
+  "smoke": [
+    [
+      true,
+      1,
+      false,
+      1,
+      6
+    ],
+    [
+      true,
+      2,
+      false,
+      1,
+      6
+    ],
+    [
+      false,
+      1,
+      false,
+      1,
+      6
+    ],
+    [
+      false,
+      2,
+      false,
+      1,
+      6
+    ]
+  ]
+}

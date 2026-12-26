@@ -46,8 +46,8 @@ test("Smart Home Backend E2E: REST, WebSocket, RBAC, Rule Engine & Hybrid Blockc
   });
 
   assert.equal(firstSnapshot.type, "STATE_SNAPSHOT");
-  assert.equal(firstSnapshot.payload.rooms.length, 4);
-  assert.equal(firstSnapshot.payload.devices.length, 8);
+  assert.equal(firstSnapshot.payload.rooms.length, 9);
+  assert.equal(firstSnapshot.payload.devices.length, 15);
   assert.equal(firstSnapshot.payload.blockchain.integrityStatus, "VERIFIED");
 
   // 2. GUEST can control living_light
@@ -109,6 +109,15 @@ test("Smart Home Backend E2E: REST, WebSocket, RBAC, Rule Engine & Hybrid Blockc
   const afterSmokeState = await api("GET", "/api/state");
   const kitchenPlug = afterSmokeState.json.devices.find((d) => d.id === "kitchen_plug");
   assert.equal(kitchenPlug.state, false, "Automation rule must turn off kitchen_plug on smoke alarm");
+
+  // 5b. Humidity Automation Rule: bathroom humidity >= 75% raises WARNING & turns ON bathroom_fan
+  const humRes = await api("POST", "/api/demo/humidity", { roomId: "bathroom" });
+  assert.equal(humRes.status, 200);
+  assert.ok(humRes.json.alerts.some((a) => a.roomId === "bathroom" && a.severity === "WARNING"));
+
+  const afterHumState = await api("GET", "/api/state");
+  const bathFan = afterHumState.json.devices.find((d) => d.id === "bathroom_fan");
+  assert.equal(bathFan.state, true, "Automation rule must turn ON bathroom_fan on high humidity");
 
   // 6. Generate 5 sensor ticks (20 readings across 4 rooms) & seal batch on-chain
   for (let i = 0; i < 5; i++) {

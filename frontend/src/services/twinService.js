@@ -44,11 +44,24 @@ function buildInitialState() {
     return {
       ...r,
       sensors: {
-        temperature: r.id === 'kitchen' ? 24.2 : 22.8,
-        humidity: r.id === 'kitchen' ? 51 : 45,
+        temperature: r.isOutdoor
+          ? 19.4
+          : r.id === 'kitchen'
+          ? 24.1
+          : r.id === 'bathroom'
+          ? 23.8
+          : 22.8,
+        humidity:
+          r.id === 'bathroom'
+            ? 64
+            : r.id === 'wc'
+            ? 52
+            : r.id === 'kitchen'
+            ? 50
+            : 45,
         power_w: activePower,
-        motion: r.id === 'living_room' || r.id === 'entrance',
-        smoke: 20,
+        motion: r.id === 'living_room' || r.id === 'entrance' || r.id === 'hallway',
+        smoke: r.isOutdoor ? 10 : 20,
       },
     };
   });
@@ -319,19 +332,29 @@ class TwinService {
       const updatedRooms = this.state.rooms.map((room) => {
         const roomDevices = this.state.devices.filter((d) => d.roomId === room.id);
         const acOn = roomDevices.some((d) => d.type === 'ac' && d.state);
+        const fanOn = roomDevices.some((d) => d.type === 'fan' && d.state);
         const basePower = roomDevices
           .filter((d) => d.state)
           .reduce((sum, d) => sum + d.powerWatts, 0);
 
-        const jitterTemp = (Math.random() - 0.5) * 0.35 + (acOn ? -0.15 : 0.05);
-        const nextTemp = Number(Math.min(31, Math.max(18.5, room.sensors.temperature + jitterTemp)).toFixed(1));
-        const nextHum = Math.round(Math.min(68, Math.max(35, room.sensors.humidity + (Math.random() - 0.5) * 1.4)));
+        const jitterTemp = room.isOutdoor
+          ? (Math.random() - 0.5) * 0.3
+          : (Math.random() - 0.5) * 0.35 + (acOn ? -0.15 : 0.05);
+        const nextTemp = Number(
+          Math.min(room.isOutdoor ? 22 : 31, Math.max(room.isOutdoor ? 17.5 : 18.5, room.sensors.temperature + jitterTemp)).toFixed(1)
+        );
+        const nextHum = fanOn
+          ? Math.round(Math.max(42, room.sensors.humidity - 2.0))
+          : room.id === 'bathroom'
+          ? Math.round(Math.min(74, Math.max(52, room.sensors.humidity + (Math.random() - 0.42) * 1.6)))
+          : Math.round(Math.min(68, Math.max(35, room.sensors.humidity + (Math.random() - 0.5) * 1.4)));
         const nextPower = Math.max(0, Math.round(basePower + (basePower > 0 ? (Math.random() - 0.5) * 10 : 0)));
 
-        // Keep elevated smoke if test alarm was triggered, otherwise normal ambient 14..32 ppm
         const nextSmoke =
           room.sensors.smoke > 100
             ? room.sensors.smoke
+            : room.isOutdoor
+            ? Math.round(8 + Math.random() * 10)
             : Math.round(16 + Math.random() * 14);
 
         return {
@@ -550,8 +573,9 @@ class TwinService {
 
     if (action === 'WELCOME_HOME') {
       await this.controlDevice('entrance_light', { state: true, role, source });
+      await this.controlDevice('hallway_light', { state: true, role, source });
       await this.controlDevice('living_light', { state: true, role, source });
-      return { ok: true, message: 'Hoş Geldin Modu: Giriş ve salon ışıkları açıldı.' };
+      return { ok: true, message: 'Hoş Geldin Modu: Antre, koridor ve salon ışıkları açıldı.' };
     }
 
     if (action === 'ALL_LIGHTS_OFF') {
@@ -745,6 +769,42 @@ class TwinService {
     return { ok: true };
   }
 
+  async triggerHumidityTest(roomId = 'bathroom') {
+    if (this.state.mode === 'LIVE') {
+      try {
+        const res = await fetch(`${API_BASE}/api/demo/humidity`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ roomId }),
+        });
+        return await res.json();
+      } catch {
+        // fallback below
+      }
+    }
+
+    const updatedRooms = this.state.rooms.map((r) =>
+      r.id === roomId ? { ...r, sensors: { ...r.sensors, humidity: 82 } } : r
+    );
+    const updatedDevices = this.state.devices.map((d) =>
+      d.roomId === roomId && d.type === 'fan' ? { ...d, state: true, value: 1 } : d
+    );
+    const alert = {
+      alertId: `humidity-${Date.now()}`,
+      roomId,
+      severity: 'WARNING',
+      message: 'Banyo nem oranı yüksek eşiği aştı (%82 >= %75)! Nem tahliye fanı otomatik başlatıldı.',
+    };
+    this.state = {
+      ...this.state,
+      rooms: updatedRooms,
+      devices: updatedDevices,
+      alerts: [alert, ...this.state.alerts.filter((a) => a.roomId !== roomId)].slice(0, 8),
+    };
+    this.emit();
+    return { ok: true };
+  }
+
   async clearAlerts() {
     if (this.state.mode === 'LIVE') {
       try {
@@ -759,7 +819,11 @@ class TwinService {
 
     const updatedRooms = this.state.rooms.map((r) => ({
       ...r,
-      sensors: { ...r.sensors, smoke: 20 },
+      sensors: {
+        ...r.sensors,
+        smoke: r.isOutdoor ? 10 : 20,
+        humidity: r.id === 'bathroom' ? 62 : r.sensors.humidity,
+      },
     }));
     this.state = {
       ...this.state,

@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   Droplets,
+  Fan,
   Flame,
   Lightbulb,
   Lock,
@@ -18,6 +19,7 @@ import {
 function DeviceIcon({ device }) {
   if (device.type === 'light') return <Lightbulb size={17} strokeWidth={1.85} />;
   if (device.type === 'ac') return <Wind size={17} strokeWidth={1.85} />;
+  if (device.type === 'fan') return <Fan size={17} strokeWidth={1.85} />;
   if (device.type === 'plug') return <Plug size={17} strokeWidth={1.85} />;
   return device.state ? (
     <Lock size={17} strokeWidth={1.85} />
@@ -29,7 +31,7 @@ function DeviceIcon({ device }) {
 function getTileClass(device) {
   if (!device.state) return 'device-tile';
   if (device.type === 'light') return 'device-tile active-light';
-  if (device.type === 'ac') return 'device-tile active-ac';
+  if (device.type === 'ac' || device.type === 'fan') return 'device-tile active-ac';
   return 'device-tile active-secure';
 }
 
@@ -95,6 +97,7 @@ export default function ControlSidebar({
   onSimulateTamper,
   onRestoreIntegrity,
   onTriggerSmokeTest,
+  onTriggerHumidityTest,
   onClearAlerts,
   benchmarkResults,
 }) {
@@ -133,7 +136,7 @@ export default function ControlSidebar({
                   className={`chip-btn ${selectedRoomId === room.id ? 'active' : ''}`}
                   onClick={() => onSelectRoom(room.id)}
                 >
-                  {room.name}
+                  {room.shortName || room.name}
                 </button>
               ))}
             </div>
@@ -288,15 +291,18 @@ export default function ControlSidebar({
             </div>
 
             <div className="surface-card">
-              <div className="section-label">Anomali ve Yangın Simülasyonu</div>
+              <div className="section-label">Anomali ve Otomasyon Simülasyonu</div>
               <div className="btn-row">
                 <button className="flat-btn danger" onClick={onTriggerSmokeTest}>
-                  <Flame size={14} /> Duman Testi (420 ppm)
+                  <Flame size={14} /> Duman Testi
                 </button>
-                <button className="flat-btn" onClick={onClearAlerts}>
-                  Alarmları Sıfırla
+                <button className="flat-btn" onClick={onTriggerHumidityTest}>
+                  <Droplets size={14} /> Nem Testi (%82)
                 </button>
               </div>
+              <button className="flat-btn" onClick={onClearAlerts}>
+                Alarmları Sıfırla ve Geri Yükle
+              </button>
             </div>
 
             <div className="section-label">Aktif Alarmlar ({state.alerts.length})</div>

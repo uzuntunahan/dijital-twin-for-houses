@@ -173,6 +173,20 @@ async function createSmartHomeServer({
     }
   });
 
+  // 9b. POST /api/demo/humidity (simulates bathroom humidity >= 75% & auto exhaust fan)
+  app.post("/api/demo/humidity", async (req, res) => {
+    try {
+      const result = await engine.triggerHumidityAnomaly(req.body?.roomId || "bathroom");
+      res.json(result);
+    } catch (err) {
+      res.status(500).json({
+        ok: false,
+        error: "HUMIDITY_DEMO_FAILED",
+        message: err.message,
+      });
+    }
+  });
+
   // 10. GET /api/metrics
   app.get("/api/metrics", (_req, res) => {
     res.json(engine.getMetrics());

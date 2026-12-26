@@ -52,22 +52,49 @@ function createTwinEngine({
   const lastManualRoomTouch = new Map();
   const noMotionStreak = new Map();
 
-  // Initialize live sensor state per room
+  // Initialize live sensor state per room with realistic room-type baselines
   const roomStates = new Map();
   for (const room of houseConfig.rooms || []) {
+    const initialTemp =
+      room.isOutdoor
+        ? 19.4
+        : room.id === "kitchen"
+          ? 24.1
+          : room.id === "bathroom"
+            ? 23.8
+            : room.id === "study_room"
+              ? 22.4
+              : 22.8;
+    const initialHum =
+      room.id === "bathroom"
+        ? 64
+        : room.id === "wc"
+          ? 52
+          : room.id === "kitchen"
+            ? 50
+            : room.isOutdoor
+              ? 48
+              : 45;
+    const initialSmoke =
+      room.isOutdoor ? 10 : room.id === "kitchen" ? 28 : 16;
+
     roomStates.set(room.id, {
       id: room.id,
       name: room.name,
+      shortName: room.shortName || room.name,
+      areaM2: room.areaM2 || 0,
+      floorType: room.floorType || "wood",
+      isOutdoor: Boolean(room.isOutdoor),
       position: room.position,
       size: room.size,
       color: room.color,
       hasWallTablet: Boolean(room.hasWallTablet),
       sensors: {
-        temperature: room.id === "kitchen" ? 24.1 : 22.8,
-        humidity: room.id === "kitchen" ? 50 : 45,
-        power_w: 15,
-        motion: room.id === "living_room" || room.id === "entrance",
-        smoke: room.id === "kitchen" ? 28 : 16,
+        temperature: initialTemp,
+        humidity: initialHum,
+        power_w: 0,
+        motion: room.id === "living_room" || room.id === "entrance" || room.id === "hallway",
+        smoke: initialSmoke,
       },
     });
     noMotionStreak.set(room.id, 0);
@@ -85,7 +112,13 @@ function createTwinEngine({
   let simTimer = null;
 
   function computeRoomPowerWatts(roomId) {
-    const baseStandby = 10;
+    const room = roomStates.get(roomId);
+    const baseStandby =
+      room && room.isOutdoor
+        ? 0
+        : roomId === "wc" || roomId === "hallway"
+          ? 5
+          : 10;
     let activeWatts = 0;
     for (const dev of devicesById.values()) {
       if (dev.roomId === roomId && dev.state) {
@@ -115,6 +148,10 @@ function createTwinEngine({
       rooms: Array.from(roomStates.values()).map((r) => ({
         id: r.id,
         name: r.name,
+        shortName: r.shortName,
+        areaM2: r.areaM2,
+        floorType: r.floorType,
+        isOutdoor: r.isOutdoor,
         position: r.position,
         size: r.size,
         color: r.color,
@@ -312,7 +349,7 @@ function createTwinEngine({
       });
       updatedDevices.push(res.device);
     } else if (action === "WELCOME_HOME") {
-      for (const id of ["entrance_light", "living_light"]) {
+      for (const id of ["entrance_light", "hallway_light", "living_light"]) {
         if (devicesById.has(id)) {
           const res = await controlDevice(id, {
             state: true,
@@ -410,7 +447,30 @@ function createTwinEngine({
       });
     }
 
-    // 3. Energy Saving Idle Motion Rule (turns off room light after prolonged absence, respecting 30s manual grace period)
+    // 3. Bathroom / Wet-Area Humidity Control Rule (automatically turns ON exhaust fan)
+    const humidityThreshold =
+      houseConfig.sensors?.humidity?.highAlertThreshold || 75;
+    if (room.sensors.humidity >= humidityThreshold) {
+      raiseAlert({
+        alertId: `humidity_${room.id}`,
+        roomId: room.id,
+        severity: "WARNING",
+        message: `${room.name} nem oranı yüksek eşiği aştı (%${room.sensors.humidity} >= %${humidityThreshold})! Nem tahliye fanı otomatik başlatıldı.`,
+      });
+
+      for (const dev of devicesById.values()) {
+        if (dev.roomId === room.id && dev.type === "fan" && !dev.state) {
+          await controlDevice(dev.id, {
+            state: true,
+            role: "ADMIN",
+            actor: "humidity-rule-engine",
+            source: "AUTOMATION_RULE",
+          });
+        }
+      }
+    }
+
+    // 4. Energy Saving Idle Motion Rule (turns off room light after prolonged absence, respecting 30s manual grace period)
     const streak = noMotionStreak.get(room.id) || 0;
     const lastTouch = lastManualRoomTouch.get(room.id) || 0;
     const recentlyTouched = Date.now() - lastTouch < 30000;
@@ -447,13 +507,31 @@ function createTwinEngine({
       if (activeAcTarget !== null) {
         const diff = activeAcTarget - s.temperature;
         s.temperature = Number((s.temperature + clamp(diff * 0.2, -0.3, 0.3)).toFixed(1));
+      } else if (room.isOutdoor) {
+        const deltaT = (Math.random() - 0.5) * 0.3;
+        s.temperature = Number(clamp(s.temperature + deltaT, 17.5, 21.8).toFixed(1));
       } else {
         const deltaT = (Math.random() - 0.48) * 0.25;
         s.temperature = Number(clamp(s.temperature + deltaT, 19.5, 26.8).toFixed(1));
       }
 
-      const deltaH = (Math.random() - 0.5) * 1.2;
-      s.humidity = Math.round(clamp(s.humidity + deltaH, 36, 62));
+      // Check if an exhaust fan is running in this room (e.g., bathroom_fan)
+      let fanActive = false;
+      for (const dev of devicesById.values()) {
+        if (dev.roomId === room.id && dev.type === "fan" && dev.state) {
+          fanActive = true;
+        }
+      }
+
+      if (fanActive) {
+        s.humidity = Math.round(clamp(s.humidity - 2.2, 42, 95));
+      } else if (room.id === "bathroom") {
+        const deltaH = (Math.random() - 0.42) * 1.8;
+        s.humidity = Math.round(clamp(s.humidity + deltaH, 52, 74));
+      } else {
+        const deltaH = (Math.random() - 0.5) * 1.2;
+        s.humidity = Math.round(clamp(s.humidity + deltaH, 36, 62));
+      }
 
       // Natural motion toggling
       if (Math.random() < 0.2) {
@@ -465,10 +543,12 @@ function createTwinEngine({
         noMotionStreak.set(room.id, 0);
       }
 
-      // If not currently in a simulated smoke spike (>300), fluctuate within normal range (12..55 ppm)
+      // If not currently in a simulated smoke spike (>300), fluctuate within normal range
       if (s.smoke <= 300) {
+        const minSmoke = room.isOutdoor ? 8 : 12;
+        const maxSmoke = room.isOutdoor ? 18 : 55;
         const deltaSmoke = (Math.random() - 0.5) * 4;
-        s.smoke = Math.round(clamp(s.smoke + deltaSmoke, 12, 55));
+        s.smoke = Math.round(clamp(s.smoke + deltaSmoke, minSmoke, maxSmoke));
       }
 
       s.power_w = computeRoomPowerWatts(room.id);
@@ -653,7 +733,10 @@ function createTwinEngine({
     const restoredCount = database.restoreTamperedRecords();
     for (const room of roomStates.values()) {
       if (room.sensors.smoke > 100) {
-        room.sensors.smoke = 24;
+        room.sensors.smoke = room.isOutdoor ? 10 : 24;
+      }
+      if (room.id === "bathroom" && room.sensors.humidity >= 75) {
+        room.sensors.humidity = 62;
       }
     }
     clearAlertsByPrefix("");
@@ -689,6 +772,31 @@ function createTwinEngine({
       ok: true,
       roomId: room.id,
       smokePpm: room.sensors.smoke,
+      alerts: Array.from(activeAlerts.values()),
+    };
+  }
+
+  async function triggerHumidityAnomaly(roomId = "bathroom") {
+    const room = roomStates.get(roomId) || roomStates.get("bathroom");
+    if (!room) {
+      return { ok: false, message: "Oda bulunamadı." };
+    }
+    room.sensors.humidity = 82;
+    database.insertSensorReading(room.id, room.sensors, new Date().toISOString());
+    await evaluateRules(room);
+    broadcast("SENSOR_UPDATE", {
+      rooms: Array.from(roomStates.values()).map((r) => ({
+        id: r.id,
+        name: r.name,
+        shortName: r.shortName,
+        sensors: { ...r.sensors },
+      })),
+      unsealedRecordCount: database.getUnsealedCount(),
+    });
+    return {
+      ok: true,
+      roomId: room.id,
+      humidity: room.sensors.humidity,
       alerts: Array.from(activeAlerts.values()),
     };
   }
@@ -756,6 +864,7 @@ function createTwinEngine({
     simulateTamper,
     restoreDemoState,
     triggerSmokeAnomaly,
+    triggerHumidityAnomaly,
     getBlockchainLogs,
     getMetrics,
     startSimulation,

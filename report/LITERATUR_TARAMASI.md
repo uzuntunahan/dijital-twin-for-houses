@@ -1,125 +1,67 @@
-# Literatür Taraması ve Kaynak Doğrulama Rehberi
+# Doğrulanmış Literatür Taraması Kataloğu (30 Gerçek Kaynak)
 
-Bu doküman, raporda kullanılacak **12 gerçek, hakemli ve DOI doğrulamalı akademik kaynağı** tematik başlıklar altında toplar.  
-**Önemli Akademik Kural:** Hocanız tüm atıfların gerçek ve metin içinde kullanılmış olmasını şart koştuğu için aşağıdaki DOI bağlantılarını açıp kendi okuma notlarınızı doğruladıktan sonra rapor metnine son halini verin.
+Bu katalog, ~40 sayfalık akademik makalede kullanılmak üzere **30 adet gerçek, hakemli ve DOI doğrulamalı akademik kaynağı** (`[1]`–`[30]`) beş tematik grupta sunar. Tüm makine-okunur kayıtlar [verified-references.json](verified-references.json) dosyasında tutulmaktadır.
 
----
-
-## İki Kişilik Okuma ve Doğrulama Dağılımı
-
-| Sorumlu | Odak Alanı | Atanan Kaynaklar |
-| :--- | :--- | :--- |
-| **Kişi A** | 3B Görselleştirme, Karma Gerçeklik (MR/WebXR), Temassız El Hareketi ve Sesli Kontrol | `[1]`, `[6]`, `[7]`, `[8]`, `[12]` |
-| **Kişi B** | Akıllı Bina IoT Altyapısı, Dijital İkiz, Hibrit (Off-Chain/On-Chain) Blokzincir ve RBAC Erişim Kontrolü | `[2]`, `[3]`, `[4]`, `[5]`, `[9]`, `[10]`, `[11]` |
+> **Önemli Not:** Her kaynağın DOI bağlantısı aşağıda doğrudan tıklanabilir biçimdedir. Teslim öncesinde yazar ikilisi olarak metinde kullandığınız her atfı DOI bağlantısından son kez doğrulayınız.
 
 ---
 
-## 1. Baz Makale (Doğrudan İyileştirilen Temel Çalışma)
+## Dağılım Özeti
 
-### `[1]` Hidayat vd. (2024) — *IEEE ISCT*
-* **Künye:** W. N. Hidayat, O. S. Hakim, S. Sukaridhoto, M. A. Zainuddin, A. Prayudi, C. Arissabarno, Z. M. Achmad, and R. P. N. Budiarti, “Digital Twin System for Smart Buildings Integrated with Blockchain and Mixed Reality Technology,” in *2024 IEEE International Symposium on Consumer Technology (ISCT)*, 2024, pp. 339–345.
-* **DOI:** https://doi.org/10.1109/ISCT62336.2024.10791262 *(Klasördeki PDF: `kaynaklar/Digital_Twin_System_for_Smart_Buildings_Integrated_261018_210832.pdf`)*
-* **Odak:** HoloLens 2 (Unity/MRTK) + Sweet Home 3D + VMware ESXi üzerinde IoT platformu + Ethereum Sepolia akıllı kontratı.
-* **Güçlü Yön:** 3 katmanlı bütüncül mimari ve 20 kullanıcıyla PIECES çerçevesinde 4,48/5 memnuniyet skoru.
-* **Tespit Edilen Kısıtlar:** Pahalı MR gözlüğü bağımlılığı, VMware sanallaştırma yükü (ort. %61,83 RAM), her IoT verisini zincire ham string olarak yazma (57.590 gas), hex veriyi şifreli varsayma ve RBAC eksikliği.
-* **Bizim Çalışmaya Katkısı:** Tüm sistem mimarimizin doğrudan başlangıç noktasıdır; 4 temel kısıtının her birine somut çözüm ve sayısal kıyaslama üretiyoruz.
-
----
-
-## 2. Akıllı Bina/Ev IoT ve Dijital İkiz Altyapıları
-
-### `[2]` Verma vd. (2019) — *IEEE Sensors Journal*
-* **Künye:** A. Verma, S. Prakash, V. Srivastava, A. Kumar, and S. C. Mukhopadhyay, “Sensing, Controlling, and IoT Infrastructure in Smart Building: A Review,” *IEEE Sensors Journal*, 2019.
-* **DOI:** https://doi.org/10.1109/JSEN.2019.2922409
-* **Odak:** Akıllı binalarda algılama, kontrol katmanları ve IoT iletişim altyapılarının kapsamlı derlemesi.
-* **Güçlü Yön:** Sensör türleri, enerji yönetimi ve otomasyon gereksinimlerini net sınıflandırır.
-* **Kısıt:** Blokzincir bütünlüğü veya 3B/MR kullanıcı etkileşimi sunmaz.
-* **Bizim Çalışmaya Katkısı:** Giriş bölümünde IoT sensör katmanının temel gereksinimlerini (sıcaklık, nem, enerji, duman/güvenlik) dayandırmak için kullanılır.
-
-### `[3]` Stolojescu-Crisan vd. (2021) — *Sensors (MDPI)*
-* **Künye:** C. Stolojescu-Crisan, C. Crisan, and B. P. Butunoi, “An IoT-Based Smart Home Automation System,” *Sensors*, vol. 21, no. 11, 2021.
-* **DOI:** https://doi.org/10.3390/s21113784
-* **Odak:** Akıllı ev cihazlarının uzaktan izlenmesi ve kontrolü için IoT otomasyon prototipi.
-* **Güçlü Yön:** Pratik ev otomasyonu kuralları ve düşük maliyetli mimari.
-* **Kısıt:** 3B dijital ikiz, temassız MR etkileşimi ve blokzincir tabanlı değişmez denetim izi yoktur.
-* **Bizim Çalışmaya Katkısı:** Klasik 2B ev otomasyonundan 3B dijital ikiz ve blokzincire geçiş ihtiyacını gösterir.
-
-### `[4]` Siountri vd. (2020) — *IJITN*
-* **Künye:** K. Siountri, E. Skondras, and D. D. Vergados, “Developing Smart Buildings Using Blockchain, Internet of Things, and Building Information Modeling,” *International Journal of Interdisciplinary Telecommunications and Networking*, vol. 12, no. 3, 2020.
-* **DOI:** https://doi.org/10.4018/ijitn.2020070101
-* **Odak:** Müze/akıllı bina yönetim sisteminde (BMS) BIM, IoT ve Blokzincir birlikte çalışabilirliği.
-* **Güçlü Yön:** Yapısal bina verisi ile IoT güvenliğini mimari düzeyde birleştirir.
-* **Kısıt:** Son kullanıcıya yönelik gerçek zamanlı 3B/MR arayüzü ve pratik gas ölçümü eksiktir.
-* **Bizim Çalışmaya Katkısı:** Yapı modeli (`houseConfig.json`) ile blokzincir güvenliğinin birlikte çalışabilirliğini destekler.
-
-### `[9]` Sadri vd. (2023) — *Sustainability (MDPI)*
-* **Künye:** H. Sadri, I. Yitmen, L. C. Tagliabue, F. Westphal, A. Tezel, A. Taheri, and G. Šibenik, “Integration of Blockchain and Digital Twins in the Smart Built Environment Adopting Disruptive Technologies—A Systematic Review,” *Sustainability*, vol. 15, no. 4, 2023.
-* **DOI:** https://doi.org/10.3390/su15043713
-* **Odak:** Yapılı çevrede Dijital İkiz ve Blokzincir entegrasyonunu inceleyen 86 çalışmalık sistematik literatür taraması.
-* **Güçlü Yön:** Ölçeklenebilirlik, veri bütünlüğü ve yaşam döngüsü yönetimi boşluklarını güncel verilerle ortaya koyar.
-* **Kısıt:** Derleme çalışmasıdır; çalışan bir akıllı ev prototipi sunmaz.
-* **Bizim Çalışmaya Katkısı:** Blokzincir + Dijital İkiz birleşimindeki "ölçeklenebilirlik ve gerçek zamanlı senkronizasyon" boşluğunu güncel bir kaynakla kanıtlar.
+| Kategori | Kaynak Aralığı | Adet | Makaledeki Kullanım Yeri |
+| :--- | :---: | :---: | :--- |
+| **A — Baz Makale** | `[1]` | 1 | Tüm bölümlerde temel kıyaslama noktası |
+| **B — Dijital İkiz, Akıllı Bina ve IoT Altyapıları** | `[2]`–`[11]` | 10 | 2.1 Arka Plan, 2.2 Kuramsal Temel, 2.3 Matris 1 |
+| **C — Blokzincir, Hibrit Depolama ve RBAC** | `[12]`–`[22]` | 11 | 2.3–2.4 Literatür, 3.4 Hibrit Kontrat & RBAC |
+| **D — MR/WebXR, Web 3B, El ve Sesli Kontrol** | `[23]`–`[29]` | 7 | 2.4–2.5 Literatür, 3.2 Tablet/MR/Ses Tasarımı |
+| **E — Sanallaştırma ve Altyapı Maliyeti** | `[30]` | 1 | 3.3 Hafif Mimari & 4.3 Kaynak Kıyası |
+| **Toplam** | **`[1]`–`[30]`** | **30** | **6. Kaynaklar (IEEE formatında tam eşleşme)** |
 
 ---
 
-## 3. Blokzincir, Hibrit Depolama ve Erişim Kontrolü (RBAC)
+## Kategori A — Baz Makale (`[1]`)
 
-### `[5]` Rahman vd. (2020) — *IEEE Access*
-* **Künye:** A. Rahman, M. K. Nasir, Z. Rahman, A. Mosavi, S. Shahab, and B. Minaei-Bidgoli, “DistBlockBuilding: A Distributed Blockchain-Based SDN-IoT Network for Smart Building Management,” *IEEE Access*, vol. 8, 2020.
-* **DOI:** https://doi.org/10.1109/ACCESS.2020.3012435
-* **Odak:** Akıllı bina yönetimi için SDN-IoT ve dağıtık blokzincir tabanlı ağ güvenliği mimarisi.
-* **Güçlü Yön:** Ağ düzeyinde saldırı direnci ve merkeziyetsiz doğrulama sağlar.
-* **Kısıt:** Son kullanıcı odaklı 3B/MR kontrol arayüzü bulunmaz.
-* **Bizim Çalışmaya Katkısı:** Güvenlik katmanının tek başına yeterli olmadığını, sezgisel 3B arayüzle birleşmesi gerektiğini vurgular.
+* **`[1]` Hidayat vd. (2024)** — *IEEE ISCT* — https://doi.org/10.1109/ISCT62336.2024.10791262  
+  *Odak:* HoloLens 2 + Unity/MRTK + Sweet Home 3D + VMware ESXi + Ethereum Sepolia.  
+  *Kısıt:* Pahalı gözlük, yüksek VMware bellek yükü (%61,83 RAM), ham string zincir yazımı (57.590 gas), RBAC yok.
 
-### `[10]` Liu vd. (2023) — *IEEE Access*
-* **Künye:** B. Liu, X. Yao, K. Guo, and P. Zhu, “Consortium Blockchain Based Lightweight Message Authentication and Auditing in Smart Home,” *IEEE Access*, 2023.
-* **DOI:** https://doi.org/10.1109/ACCESS.2023.3293401
-* **Odak:** Akıllı evlerde yoğun veriyi **off-chain** tutup yalnızca hafif doğrulama/denetim özetlerini (hash) **on-chain** saklayan konsorsiyum blokzincir mimarisi.
-* **Güçlü Yön:** Zincir şişmesini ve yüksek işlem maliyetini önler; değiştirilmeye karşı denetim izi sunar.
-* **Kısıt:** 3B dijital ikiz görselleştirmesi veya temassız arayüz içermez.
-* **Bizim Çalışmaya Katkısı:** Bizim **off-chain SQLite + on-chain SHA-256 batch hash** hibrit tasarımımızın doğrudan bilimsel dayanağıdır.
+## Kategori B — Dijital İkiz, Akıllı Bina ve IoT Altyapıları (`[2]`–`[11]`)
 
-### `[11]` Gono vd. (2024) — *EJOBSAT*
-* **Künye:** A. Gono, I. Pisařovic, M. Zejda, J. Landa, and D. Procházka, “Improving IoT Management with Blockchain: Smart Home Access Control,” *European Journal of Business Science and Technology*, 2024.
-* **DOI:** https://doi.org/10.11118/ejobsat.2024.012
-* **Odak:** Akıllı ev IoT cihazları (ışık, kilit, güvenlik) üzerinde blokzincir destekli erişim kontrolü ve kullanıcı/sunucu imzalı işlem kıyaslaması.
-* **Güçlü Yön:** Pratik ev cihazlarında yetki yönetimi ve işlem gecikmesi sorunlarını inceler.
-* **Kısıt:** 3B dijital ikiz veya temassız kontrol bileşeni yoktur.
-* **Bizim Çalışmaya Katkısı:** Akıllı kontrat tabanlı **RBAC (`ADMIN` / `RESIDENT` / `GUEST`)** ve dış kapı kilidi yetkilendirmemizi literatürle temellendirir.
+* **`[2]` Tao vd. (2019)** — *IEEE TII* — https://doi.org/10.1109/TII.2018.2873186 *(Beş boyutlu Dijital İkiz modeli)*
+* **`[3]` Boje vd. (2020)** — *Automation in Construction* — https://doi.org/10.1016/j.autcon.2020.103179 *(Semantik inşaat Dijital İkizi)*
+* **`[4]` Verma vd. (2019)** — *IEEE Sensors Journal* — https://doi.org/10.1109/JSEN.2019.2922409 *(Akıllı bina algılama ve IoT altyapısı)*
+* **`[5]` Jia vd. (2019)** — *Automation in Construction* — https://doi.org/10.1016/j.autcon.2019.01.023 *(Akıllı binalarda IoT derlemesi)*
+* **`[6]` Marikyan vd. (2019)** — *Technol. Forecast. Soc. Change* — https://doi.org/10.1016/j.techfore.2018.08.015 *(Kullanıcı perspektifinden akıllı ev)*
+* **`[7]` Shah vd. (2019)** — *Information (MDPI)* — https://doi.org/10.3390/info10030108 *(IoT enerji optimizasyon teknikleri)*
+* **`[8]` Stolojescu-Crisan vd. (2021)** — *Sensors (MDPI)* — https://doi.org/10.3390/s21113784 *(IoT akıllı ev otomasyon sistemi)*
+* **`[9]` Ramonell vd. (2023)** — *Automation in Construction* — https://doi.org/10.1016/j.autcon.2023.105109 *(Bilgi grafiği tabanlı DT veri entegrasyonu)*
+* **`[10]` AlSaggaf & Jrade (2023)** — *Int. J. Constr. Manag.* — https://doi.org/10.1080/15623599.2021.1894071 *(BIM/GIS yerleşim planlaması)*
+* **`[11]` Siountri vd. (2020)** — *IJITN* — https://doi.org/10.4018/ijitn.2020070101 *(BIM + IoT + Blokzincir akıllı bina BMS)*
 
----
+## Kategori C — Blokzincir, Hibrit Depolama ve Erişim Kontrolü (`[12]`–`[22]`)
 
-## 4. Karma Gerçeklik (MR/WebXR), El Hareketi ve Sesli Etkileşim
+* **`[12]` Novo (2018)** — *IEEE IoT Journal* — https://doi.org/10.1109/JIOT.2018.2812239 *(Ölçeklenebilir IoT erişim yönetimi köprüsü)*
+* **`[13]` Zhang vd. (2019)** — *IEEE IoT Journal* — https://doi.org/10.1109/JIOT.2018.2847705 *(Akıllı kontrat tabanlı IoT erişim kontrolü)*
+* **`[14]` Xu vd. (2019)** — *Elsevier* — https://doi.org/10.1016/B978-0-12-818014-3.00008-5 *(Merkeziyetsiz akıllı bina uygulaması)*
+* **`[15]` Van Cutsem vd. (2020)** — *IJEPES* — https://doi.org/10.1016/j.ijepes.2019.105643 *(Blokzincir ile işbirlikçi enerji yönetimi)*
+* **`[16]` Rahman vd. (2020)** — *IEEE Access* — https://doi.org/10.1109/ACCESS.2020.3012435 *(DistBlockBuilding: SDN-IoT + Blokzincir)*
+* **`[17]` Saeed vd. (2022)** — *Engineering Proceedings* — https://doi.org/10.3390/engproc2022020024 *(Akıllı binalarda blokzincir güven yönetimi)*
+* **`[18]` Sadri vd. (2023)** — *Sustainability (MDPI)* — https://doi.org/10.3390/su15043713 *(86 çalışmalık DT + Blokzincir sistematik derlemesi)*
+* **`[19]` Liu vd. (2023)** — *IEEE Access* — https://doi.org/10.1109/ACCESS.2023.3293401 *(Akıllı evde off-chain/on-chain hafif denetim)*
+* **`[20]` Prayudi vd. (2023)** — *IEEE IES* — https://doi.org/10.1109/IES59143.2023.10242464 *(Hyperledger Besu özel blokzincir IoT eklentisi)*
+* **`[21]` Gono vd. (2024)** — *EJOBSAT* — https://doi.org/10.11118/ejobsat.2024.012 *(Akıllı ev blokzincir erişim kontrolü)*
+* **`[22]` Sadri (2025)** — *Journal of Building Engineering* — https://doi.org/10.1016/j.jobe.2025.112439 *(AI destekli DT + Blokzincir ampirik çalışma)*
 
-### `[6]` Arissabarno vd. (2023) — *IEEE IES*
-* **Künye:** C. Arissabarno et al., “Blockchain Integration for Mixed Reality Based Smart Lab Systems,” in *IES 2023 - International Electronics Symposium*, 2023.
-* **DOI:** https://doi.org/10.1109/IES59143.2023.10242494
-* **Odak:** MR tabanlı akıllı laboratuvar kontrolünün blokzincir kaydıyla birleştirilmesi.
-* **Güçlü Yön:** MR + Blokzincir etkileşiminin ön fizibilitesini sunar.
-* **Kısıt:** Özel MR gözlüğü bağımlılığı ve tekil zincir yazım maliyeti.
-* **Bizim Çalışmaya Katkısı:** MR etkileşimlerinin blokzincirde denetlenmesi fikrinin öncülüdür.
+## Kategori D — Karma Gerçeklik (MR/WebXR), Web 3B, El ve Sesli Kontrol (`[23]`–`[29]`)
 
-### `[7]` Toreh vd. (2023) — *IEEE EECSI*
-* **Künye:** F. Toreh, M. Ruswiansari, R. P. Nourma Budiarti, S. Sukaridhoto, C. Arissabarno, and A. Prayudi, “Implementation of Smart Lab Using Speech Recognition in Indonesian Language to Control IoT Devices Integrated with Mixed Reality,” in *International Conference on Electrical Engineering, Computer Science and Informatics (EECSI)*, 2023.
-* **DOI:** https://doi.org/10.1109/EECSI59885.2023.10295878
-* **Odak:** Karma gerçeklik ortamında yerel dilde ses tanıma ile IoT cihaz kontrolü.
-* **Güçlü Yön:** Çok kipli (multimodal) sesli komutların kullanıcı hızını artırdığını gösterir.
-* **Kısıt:** HoloLens/MR gözlüğü gerektirir.
-* **Bizim Çalışmaya Katkısı:** "Eller doluyken Türkçe `Web Speech API` ile kontrol" bonusumuzun literatürdeki karşılığıdır.
+* **`[23]` Arissabarno vd. (2023)** — *IEEE IES* — https://doi.org/10.1109/IES59143.2023.10242494 *(MR akıllı laboratuvar + blokzincir)*
+* **`[24]` Achmad vd. (2023)** — *IEEE EECSI* — https://doi.org/10.1109/EECSI59885.2023.10295629 *(Magic Leap ile MR + IoT)*
+* **`[25]` Toreh vd. (2023)** — *IEEE EECSI* — https://doi.org/10.1109/EECSI59885.2023.10295878 *(MR + ses tanıma ile IoT kontrolü)*
+* **`[26]` Hanfati vd. (2022)** — *IEEE IES* — https://doi.org/10.1109/IES55876.2022.9888325 *(Tarayıcı tabanlı WebXR erişilebilirliği)*
+* **`[27]` Varlık & Dursun (2024)** — *Buildings (MDPI)* — https://doi.org/10.3390/buildings14093021 *(Web tabanlı 3B BIM/GIS istemcisi)*
+* **`[28]` Zhang vd. (2020)** — *arXiv* — https://doi.org/10.48550/arXiv.2006.10214 *(MediaPipe Hands 21 noktalı gerçek zamanlı el takibi)*
+* **`[29]` Alabdullah vd. (2023)** — *Sensors (MDPI)* — https://doi.org/10.3390/s23177523 *(Kamera tabanlı temassız akıllı ev el hareketi)*
 
-### `[8]` Hanfati vd. (2022) — *IEEE IES*
-* **Künye:** K. Hanfati, S. Sukaridhoto, D. K. Basuki, R. P. N. Budiarti, E. D. Fajrianti, and I. A. Al Hafidz, “Design and Implementation of WebXR Health Learning Module Application,” in *IES 2022 - International Electronics Symposium*, 2022.
-* **DOI:** https://doi.org/10.1109/IES55876.2022.9888325
-* **Odak:** Özel donanım gerektirmeyen tarayıcı tabanlı WebXR/3B etkileşimli uygulama geliştirme.
-* **Güçlü Yön:** Donanım maliyetini düşürerek tarayıcıdan erişilebilir sürükleyici arayüz sağlar.
-* **Kısıt:** Eğitim odaklıdır; IoT ve blokzincir barındırmaz.
-* **Bizim Çalışmaya Katkısı:** Pahalı HoloLens 2 yerine tarayıcı tabanlı erişilebilir 3B/MR arayüz yaklaşımımızı destekler.
+## Kategori E — Sanallaştırma ve Altyapı Maliyeti (`[30]`)
 
-### `[12]` Alabdullah vd. (2023) — *Sensors (MDPI)*
-* **Künye:** B. I. Alabdullah, H. Ansar, N. Al Mudawi, A. Alazeb, A. Alshahrani, S. S. Alotaibi, and M. Alsafyani, “Smart Home Automation-Based Hand Gesture Recognition Using Feature Fusion and Recurrent Neural Network,” *Sensors*, vol. 23, no. 17, 2023.
-* **DOI:** https://doi.org/10.3390/s23177523
-* **Odak:** Akıllı ev otomasyonunda standart kamera görüntülerinden işaretçisiz (markerless) el hareketi tanıma ile temassız cihaz kontrolü.
-* **Güçlü Yön:** Özel eldiven veya pahalı AR/MR başlığı olmadan kamera tabanlı temassız ev kontrolünün etkinliğini kanıtlar.
-* **Kısıt:** 3B dijital ikiz veya blokzincir güvenliği içermez.
-* **Bizim Çalışmaya Katkısı:** Islak/kirli el senaryosunda standart tablet/web kamerası + `MediaPipe Hands` ile temassız MR kontrolü fikrimizi doğrudan destekler.
+* **`[30]` Vojnak vd. (2019)** — *IEEE TELFOR* — https://doi.org/10.1109/TELFOR48224.2019.8971213 *(VMware ve VirtualBox hipervizör performans ek yükü)*

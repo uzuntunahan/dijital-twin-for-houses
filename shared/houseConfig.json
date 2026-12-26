@@ -1,38 +1,152 @@
 {
   "house": {
-    "name": "Akıllı Ev 2+1 Dijital İkiz",
-    "totalAreaM2": 95,
+    "name": "Müstakil 2+1 Akıllı Ev Dijital İkizi",
+    "type": "Asimetrik 2+1 Müstakil Konut",
+    "totalAreaM2": 103.5,
     "floors": 1
   },
   "rooms": [
     {
-      "id": "living_room",
-      "name": "Salon",
-      "position": [-2.5, 0, -1.5],
-      "size": [5, 2.8, 4.5],
-      "color": "#e8eef5"
+      "id": "master_bedroom",
+      "name": "Ebeveyn Yatak Odası",
+      "shortName": "Ebeveyn",
+      "position": [-3.7, 0, -2.8],
+      "size": [4.2, 2.8, 4.0],
+      "areaM2": 16.8,
+      "floorType": "wood",
+      "color": "#ede9e3",
+      "openings": {
+        "north": [{ "offset": 0.0, "width": 1.6, "kind": "window" }],
+        "west": [{ "offset": -0.2, "width": 1.4, "kind": "window" }],
+        "south": [{ "offset": 1.35, "width": 0.9, "kind": "door", "swing": 1 }]
+      }
     },
     {
-      "id": "kitchen",
-      "name": "Mutfak",
-      "position": [2.5, 0, -1.5],
-      "size": [4.5, 2.8, 4.5],
-      "color": "#f4efe6"
+      "id": "bathroom",
+      "name": "Banyo",
+      "shortName": "Banyo",
+      "position": [-0.5, 0, -2.4],
+      "size": [2.2, 2.8, 3.2],
+      "areaM2": 7.0,
+      "floorType": "ceramic",
+      "color": "#e8eff0",
+      "openings": {
+        "north": [{ "offset": 0.0, "width": 0.8, "kind": "frosted_window" }],
+        "south": [{ "offset": 0.35, "width": 0.8, "kind": "door", "swing": 1 }]
+      }
     },
     {
-      "id": "bedroom",
-      "name": "Yatak Odası",
-      "position": [-2.5, 0, 3.0],
-      "size": [5, 2.8, 4],
-      "color": "#ece9f4"
+      "id": "wc",
+      "name": "WC",
+      "shortName": "WC",
+      "position": [1.3, 0, -1.8],
+      "size": [1.4, 2.8, 2.0],
+      "areaM2": 2.8,
+      "floorType": "ceramic",
+      "color": "#ebeff0",
+      "openings": {
+        "north": [{ "offset": 0.0, "width": 0.55, "kind": "frosted_window" }],
+        "south": [{ "offset": 0.0, "width": 0.72, "kind": "door", "swing": -1 }]
+      }
+    },
+    {
+      "id": "study_room",
+      "name": "Çocuk / Çalışma Odası",
+      "shortName": "Çocuk/Çal.",
+      "position": [3.7, 0, -2.6],
+      "size": [3.4, 2.8, 3.6],
+      "areaM2": 12.2,
+      "floorType": "wood",
+      "color": "#eceef2",
+      "openings": {
+        "north": [{ "offset": 0.0, "width": 1.4, "kind": "window" }],
+        "east": [{ "offset": -0.2, "width": 1.2, "kind": "window" }],
+        "south": [{ "offset": -0.95, "width": 0.9, "kind": "door", "swing": -1 }]
+      }
+    },
+    {
+      "id": "hallway",
+      "name": "Koridor",
+      "shortName": "Koridor",
+      "position": [0.0, 0, 0.0],
+      "size": [6.4, 2.8, 1.6],
+      "areaM2": 10.2,
+      "floorType": "stone",
+      "color": "#f0ede6",
+      "openings": {
+        "west": [{ "offset": 0.0, "width": 1.0, "kind": "window" }],
+        "east": [{ "offset": 0.0, "width": 1.15, "kind": "portal" }],
+        "north": [
+          { "offset": -2.35, "width": 0.9, "kind": "portal" },
+          { "offset": -0.15, "width": 0.8, "kind": "portal" },
+          { "offset": 1.3, "width": 0.72, "kind": "portal" },
+          { "offset": 2.75, "width": 0.9, "kind": "portal" }
+        ],
+        "south": [
+          { "offset": -1.35, "width": 1.6, "kind": "portal" },
+          { "offset": 1.25, "width": 0.9, "kind": "portal" }
+        ]
+      }
     },
     {
       "id": "entrance",
-      "name": "Giriş / Antre",
-      "position": [2.5, 0, 3.0],
-      "size": [4.5, 2.8, 4],
-      "color": "#e9f3ee",
-      "hasWallTablet": true
+      "name": "Antre / Giriş",
+      "shortName": "Antre",
+      "position": [4.3, 0, 1.0],
+      "size": [2.2, 2.8, 3.6],
+      "areaM2": 7.9,
+      "floorType": "stone",
+      "color": "#ecefe9",
+      "hasWallTablet": true,
+      "openings": {
+        "west": [{ "offset": -1.0, "width": 1.15, "kind": "portal" }],
+        "south": [{ "offset": 0.0, "width": 1.0, "kind": "exterior_door" }],
+        "east": [{ "offset": 0.8, "width": 0.7, "kind": "window" }]
+      }
+    },
+    {
+      "id": "living_room",
+      "name": "Salon",
+      "shortName": "Salon",
+      "position": [-2.8, 0, 2.9],
+      "size": [6.0, 2.8, 4.2],
+      "areaM2": 25.2,
+      "floorType": "wood",
+      "color": "#f2ece2",
+      "openings": {
+        "north": [{ "offset": 1.45, "width": 1.6, "kind": "portal" }],
+        "west": [{ "offset": 0.2, "width": 2.2, "kind": "window" }],
+        "south": [
+          { "offset": -1.1, "width": 2.0, "kind": "sliding_door" },
+          { "offset": 1.5, "width": 1.4, "kind": "window" }
+        ]
+      }
+    },
+    {
+      "id": "kitchen",
+      "name": "Ayrı Mutfak",
+      "shortName": "Mutfak",
+      "position": [1.7, 0, 2.5],
+      "size": [3.0, 2.8, 3.4],
+      "areaM2": 10.2,
+      "floorType": "ceramic",
+      "color": "#f4f1ea",
+      "openings": {
+        "north": [{ "offset": -0.45, "width": 0.9, "kind": "door", "swing": 1 }],
+        "south": [{ "offset": 0.1, "width": 1.5, "kind": "window" }]
+      }
+    },
+    {
+      "id": "balcony",
+      "name": "Balkon / Veranda",
+      "shortName": "Balkon",
+      "position": [-2.6, 0, 6.0],
+      "size": [5.6, 2.8, 2.0],
+      "areaM2": 11.2,
+      "floorType": "deck",
+      "isOutdoor": true,
+      "color": "#e6dfd3",
+      "openings": {}
     }
   ],
   "devices": [
@@ -42,8 +156,8 @@
       "name": "Salon Aydınlatma",
       "type": "light",
       "defaultState": true,
-      "defaultValue": 80,
-      "powerWatts": 24,
+      "defaultValue": 85,
+      "powerWatts": 32,
       "minRole": "GUEST"
     },
     {
@@ -63,7 +177,7 @@
       "type": "light",
       "defaultState": false,
       "defaultValue": 100,
-      "powerWatts": 18,
+      "powerWatts": 20,
       "minRole": "GUEST"
     },
     {
@@ -77,24 +191,84 @@
       "minRole": "RESIDENT"
     },
     {
-      "id": "bedroom_light",
-      "roomId": "bedroom",
-      "name": "Yatak Odası Aydınlatma",
+      "id": "master_light",
+      "roomId": "master_bedroom",
+      "name": "Ebeveyn Aydınlatma",
       "type": "light",
       "defaultState": false,
-      "defaultValue": 60,
-      "powerWatts": 15,
+      "defaultValue": 65,
+      "powerWatts": 18,
       "minRole": "GUEST"
     },
     {
-      "id": "bedroom_ac",
-      "roomId": "bedroom",
-      "name": "Yatak Odası Klima",
+      "id": "master_ac",
+      "roomId": "master_bedroom",
+      "name": "Ebeveyn Klima",
       "type": "ac",
       "defaultState": false,
       "defaultValue": 22,
       "powerWatts": 950,
       "minRole": "RESIDENT"
+    },
+    {
+      "id": "study_light",
+      "roomId": "study_room",
+      "name": "Çalışma Odası Işık",
+      "type": "light",
+      "defaultState": false,
+      "defaultValue": 90,
+      "powerWatts": 18,
+      "minRole": "GUEST"
+    },
+    {
+      "id": "study_plug",
+      "roomId": "study_room",
+      "name": "Çalışma Masası Priz",
+      "type": "plug",
+      "defaultState": true,
+      "defaultValue": 1,
+      "powerWatts": 180,
+      "minRole": "RESIDENT"
+    },
+    {
+      "id": "bathroom_light",
+      "roomId": "bathroom",
+      "name": "Banyo Aydınlatma",
+      "type": "light",
+      "defaultState": false,
+      "defaultValue": 100,
+      "powerWatts": 16,
+      "minRole": "GUEST"
+    },
+    {
+      "id": "bathroom_fan",
+      "roomId": "bathroom",
+      "name": "Banyo Nem Fanı",
+      "type": "fan",
+      "defaultState": false,
+      "defaultValue": 0,
+      "powerWatts": 35,
+      "minRole": "RESIDENT"
+    },
+    {
+      "id": "wc_light",
+      "roomId": "wc",
+      "name": "WC Aydınlatma",
+      "type": "light",
+      "defaultState": false,
+      "defaultValue": 100,
+      "powerWatts": 10,
+      "minRole": "GUEST"
+    },
+    {
+      "id": "hallway_light",
+      "roomId": "hallway",
+      "name": "Koridor Aydınlatma",
+      "type": "light",
+      "defaultState": true,
+      "defaultValue": 75,
+      "powerWatts": 16,
+      "minRole": "GUEST"
     },
     {
       "id": "entrance_light",
@@ -103,7 +277,7 @@
       "type": "light",
       "defaultState": true,
       "defaultValue": 100,
-      "powerWatts": 12,
+      "powerWatts": 14,
       "minRole": "GUEST"
     },
     {
@@ -115,6 +289,16 @@
       "defaultValue": 1,
       "powerWatts": 5,
       "minRole": "ADMIN"
+    },
+    {
+      "id": "balcony_light",
+      "roomId": "balcony",
+      "name": "Veranda Aplik",
+      "type": "light",
+      "defaultState": false,
+      "defaultValue": 80,
+      "powerWatts": 14,
+      "minRole": "GUEST"
     }
   ],
   "sensors": {
@@ -133,8 +317,8 @@
     "power_w": {
       "unit": "W",
       "normalMin": 0,
-      "normalMax": 2500,
-      "highAlertThreshold": 3200
+      "normalMax": 2800,
+      "highAlertThreshold": 3400
     },
     "motion": {
       "unit": "bool",
@@ -153,7 +337,7 @@
       "gesture": "OPEN_PALM",
       "label": "Açık Avuç (Hoş Geldin Modu)",
       "action": "WELCOME_HOME",
-      "description": "Giriş ve salon ışıklarını açar"
+      "description": "Antre, koridor ve salon ışıklarını açar"
     },
     {
       "gesture": "CLOSED_FIST",
@@ -211,6 +395,24 @@
       "action": "TOGGLE_DEVICE",
       "targetDeviceId": "living_ac",
       "state": false
+    },
+    {
+      "phrase": "balkon ışığını aç",
+      "action": "TOGGLE_DEVICE",
+      "targetDeviceId": "balcony_light",
+      "state": true
+    },
+    {
+      "phrase": "balkon ışığını kapat",
+      "action": "TOGGLE_DEVICE",
+      "targetDeviceId": "balcony_light",
+      "state": false
+    },
+    {
+      "phrase": "banyo fanını aç",
+      "action": "TOGGLE_DEVICE",
+      "targetDeviceId": "bathroom_fan",
+      "state": true
     }
   ]
 }
