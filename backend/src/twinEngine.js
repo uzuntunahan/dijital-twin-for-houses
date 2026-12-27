@@ -833,9 +833,10 @@ function createTwinEngine({
             controlLatenciesMs.length
           ).toFixed(1)
         )
-      : 4.2;
+      : null;
 
-    const avgChainCommitMs = blockchainBridge.getAvgCommitLatencyMs() || 18.5;
+    const rawCommitMs = blockchainBridge.getAvgCommitLatencyMs();
+    const avgChainCommitMs = rawCommitMs ? rawCommitMs : null;
 
     return {
       process: {

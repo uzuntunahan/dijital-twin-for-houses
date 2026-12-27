@@ -92,8 +92,8 @@ function buildInitialState() {
     batches: [],
     criticalCommands: [],
     metrics: {
-      avgControlMs: 6.8,
-      avgChainCommitMs: 38.4,
+      avgControlMs: null,
+      avgChainCommitMs: null,
     },
   };
 }
@@ -427,8 +427,8 @@ class TwinService {
           ...this.state,
           metrics: {
             ...this.state.metrics,
-            avgControlMs: data.latency.avgControlMs ?? this.state.metrics.avgControlMs,
-            avgChainCommitMs: data.latency.avgChainCommitMs ?? this.state.metrics.avgChainCommitMs,
+            avgControlMs: data.latency.avgControlMs ?? null,
+            avgChainCommitMs: data.latency.avgChainCommitMs ?? null,
           },
         };
         this.emit();

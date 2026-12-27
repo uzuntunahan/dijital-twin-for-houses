@@ -279,7 +279,10 @@ export default function ControlSidebar({
                 <PowerAreaChart history={state.powerHistory} />
               </div>
               <div className="inspector-sub">
-                Ortalama komut gecikmesi: <strong>{state.metrics.avgControlMs} ms</strong>
+                Ortalama komut gecikmesi:{' '}
+                <strong>
+                  {state.metrics.avgControlMs != null ? `${state.metrics.avgControlMs} ms` : '—'}
+                </strong>
               </div>
             </div>
 

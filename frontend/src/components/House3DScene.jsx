@@ -5,7 +5,7 @@ import { AlertTriangle, DoorOpen, Home, LightbulbOff } from 'lucide-react';
 import * as THREE from 'three';
 
 const CAMERA_PRESETS = {
-  isometric: { label: 'İzometrik', pos: [11.5, 11.2, 13.8], target: [-0.2, 0.4, 0.9] },
+  isometric: { label: 'İzometrik', pos: [13.8, 13.2, 16.2], target: [-0.8, 0.35, 1.1] },
   top: { label: 'Kat Planı', pos: [-0.2, 19.5, 1.4], target: [-0.2, 0, 0.9] },
   entrance: { label: 'Giriş & Antre', pos: [8.4, 4.2, 7.2], target: [4.1, 0.9, 1.1] },
   veranda: { label: 'Salon & Veranda', pos: [-7.2, 5.2, 11.6], target: [-2.6, 0.7, 3.6] },
@@ -1066,16 +1066,16 @@ export default function House3DScene({
 
       <Canvas
         shadows
-        camera={{ position: [11.5, 11.2, 13.8], fov: 39 }}
+        camera={{ position: [13.8, 13.2, 16.2], fov: 40 }}
         onPointerMissed={() => {
           if (selectedRoomId) onSelectRoom(null);
         }}
       >
         <color attach="background" args={[isDark ? '#101215' : '#eceff3']} />
         <hemisphereLight
-          skyColor={isDark ? '#3f4550' : '#ffffff'}
-          groundColor={isDark ? '#14171c' : '#d5dbe3'}
-          intensity={isDark ? 0.58 : 0.84}
+          skyColor={isDark ? '#64748b' : '#ffffff'}
+          groundColor={isDark ? '#1e242c' : '#d5dbe3'}
+          intensity={isDark ? 0.78 : 0.84}
         />
         <directionalLight
           position={[11, 17, 12]}
@@ -1086,6 +1086,11 @@ export default function House3DScene({
           shadow-camera-right={12}
           shadow-camera-top={12}
           shadow-camera-bottom={-12}
+        />
+        <directionalLight
+          position={[-12, 10, -11]}
+          intensity={isDark ? 0.42 : 0.25}
+          color={isDark ? '#b8c9e0' : '#ffffff'}
         />
 
         {/* Ground Plinth Slab (clean click unfocuses without affecting drag/orbit) */}
