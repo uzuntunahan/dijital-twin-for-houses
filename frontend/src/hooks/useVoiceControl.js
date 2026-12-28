@@ -6,6 +6,7 @@ export function useVoiceControl(voiceCommands, onMatchedCommand) {
 
   const [listening, setListening] = useState(false);
   const [lastTranscript, setLastTranscript] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
   const recognitionRef = useRef(null);
 
   const stopListening = useCallback(() => {
@@ -27,6 +28,7 @@ export function useVoiceControl(voiceCommands, onMatchedCommand) {
       return;
     }
 
+    setErrorMessage('');
     const recognition = new SpeechRecognition();
     recognition.lang = 'tr-TR';
     recognition.continuous = false;
@@ -39,6 +41,7 @@ export function useVoiceControl(voiceCommands, onMatchedCommand) {
       const raw = event.results?.[0]?.[0]?.transcript || '';
       const normalized = raw.toLocaleLowerCase('tr-TR').trim();
       setLastTranscript(raw);
+      setErrorMessage('');
 
       const matched = voiceCommands.find((cmd) => normalized.includes(cmd.phrase));
       if (matched) {
@@ -48,7 +51,21 @@ export function useVoiceControl(voiceCommands, onMatchedCommand) {
       }
     };
 
-    recognition.onerror = () => {
+    recognition.onerror = (event) => {
+      const code = event?.error || 'unknown';
+      if (code === 'network' || code === 'service-not-allowed') {
+        setErrorMessage(
+          'Tarayıcı Web Speech servisini engelliyor (Brave gizlilik nedeniyle Google ses servisini kapatır; mikrofon için Chrome veya Edge kullanın).'
+        );
+      } else if (code === 'not-allowed') {
+        setErrorMessage('Mikrofon izni reddedildi. Tarayıcı ayarlarından mikrofon iznini açın.');
+      } else if (code === 'no-speech') {
+        setErrorMessage('Ses algılanmadı. Tekrar deneyin.');
+      } else if (code === 'audio-capture') {
+        setErrorMessage('Aktif mikrofon bulunamadı.');
+      } else if (code !== 'aborted') {
+        setErrorMessage(`Ses tanıma hatası (${code}).`);
+      }
       setListening(false);
     };
 
@@ -60,6 +77,7 @@ export function useVoiceControl(voiceCommands, onMatchedCommand) {
     try {
       recognition.start();
     } catch {
+      setErrorMessage('Ses tanıma başlatılamadı.');
       setListening(false);
     }
   }, [SpeechRecognition, listening, onMatchedCommand, stopListening, voiceCommands]);
@@ -68,6 +86,7 @@ export function useVoiceControl(voiceCommands, onMatchedCommand) {
     supported: Boolean(SpeechRecognition),
     listening,
     lastTranscript,
+    errorMessage,
     startListening,
     stopListening,
   };

@@ -242,53 +242,88 @@ function SegmentedWall({ length, openings = [], position, rotationY = 0, wallCol
   );
 }
 
-function AnimatedCurtain({ device, room, onToggle, onHover }) {
-  const leftRef = useRef();
-  const rightRef = useRef();
-  const ratioRef = useRef(device.state ? Math.max(0.15, (device.value || 100) / 100) : 0);
+function getWindowBlindMounts(room) {
+  if (room.isOutdoor || room.id === 'bathroom' || room.id === 'wc') return [];
   const [rx, , rz] = room.position;
   const [rw, , rd] = room.size;
+  const openings = room.openings || {};
+  const inset = WALL_THICK + 0.04;
+  const mounts = [];
 
-  // Position curtains right inside each room's primary window opening
-  let pos = [rx, 1.24, rz - rd / 2 + 0.19];
-  let rotY = 0;
-  let span = 1.65;
-  if (room.id === 'living_room') {
-    pos = [rx - rw / 2 + 0.19, 1.24, rz + 0.2];
-    rotY = Math.PI / 2;
-    span = 2.26;
-  } else if (room.id === 'study_room') {
-    pos = [rx, 1.24, rz - rd / 2 + 0.19];
-    rotY = 0;
-    span = 1.46;
+  for (const wallKey of ['north', 'south', 'west', 'east']) {
+    const list = openings[wallKey] || [];
+    for (let idx = 0; idx < list.length; idx++) {
+      const op = list[idx];
+      if (op.kind !== 'window' && op.kind !== 'sliding_door') continue;
+
+      let pos;
+      let rotY;
+      if (wallKey === 'north') {
+        pos = [rx + op.offset, 0, rz - rd / 2 + inset];
+        rotY = 0;
+      } else if (wallKey === 'south') {
+        pos = [rx + op.offset, 0, rz + rd / 2 - inset];
+        rotY = Math.PI;
+      } else if (wallKey === 'west') {
+        pos = [rx - rw / 2 + inset, 0, rz - op.offset];
+        rotY = Math.PI / 2;
+      } else {
+        pos = [rx + rw / 2 - inset, 0, rz - op.offset];
+        rotY = -Math.PI / 2;
+      }
+
+      mounts.push({
+        key: `${room.id}-${wallKey}-${idx}`,
+        pos,
+        rotY,
+        width: op.width,
+        maxDrop: op.kind === 'sliding_door' ? 1.68 : 1.04,
+      });
+    }
   }
+  return mounts;
+}
 
-  const targetOpen = device.state ? Math.max(0.15, Math.min(1, (device.value || 100) / 100)) : 0;
+const BLIND_TOP_Y = WALL_HEIGHT - 0.09;
+const BLIND_MIN_DROP = 0.07;
+const BLIND_MOTOR_SPEED = 0.22; // ~4.5s full linear travel
+
+function RollerBlind({ mount, isOpen, openValue, onToggleBlind, onHover }) {
+  const fabricRef = useRef();
+  const barRef = useRef();
+  const targetOpen = isOpen ? Math.max(0, Math.min(1, (openValue ?? 100) / 100)) : 0;
+  const openRatioRef = useRef(targetOpen);
 
   useFrame((_, delta) => {
-    ratioRef.current = THREE.MathUtils.lerp(ratioRef.current, targetOpen, Math.min(1, delta * 6));
-    const r = ratioRef.current;
-    // Closed (r=0): each panel spans half the window meeting in the center
-    // Open (r=1): each panel gathers cleanly to ~14% of span at the outer edge
-    const panelW = span * (0.5 - r * 0.36);
-    const offset = span / 2 - panelW / 2;
-    if (leftRef.current) {
-      leftRef.current.scale.x = panelW;
-      leftRef.current.position.x = -offset;
+    const current = openRatioRef.current;
+    const diff = targetOpen - current;
+    if (Math.abs(diff) > 0.001) {
+      const step = Math.min(Math.abs(diff), delta * BLIND_MOTOR_SPEED);
+      openRatioRef.current = current + Math.sign(diff) * step;
+    } else {
+      openRatioRef.current = targetOpen;
     }
-    if (rightRef.current) {
-      rightRef.current.scale.x = panelW;
-      rightRef.current.position.x = offset;
+
+    const r = openRatioRef.current;
+    const dropH = BLIND_MIN_DROP + (1 - r) * (mount.maxDrop - BLIND_MIN_DROP);
+    if (fabricRef.current) {
+      fabricRef.current.scale.y = dropH;
+      fabricRef.current.position.y = BLIND_TOP_Y - dropH / 2;
+    }
+    if (barRef.current) {
+      barRef.current.position.y = BLIND_TOP_Y - dropH;
     }
   });
 
+  const initialDrop = BLIND_MIN_DROP + (1 - targetOpen) * (mount.maxDrop - BLIND_MIN_DROP);
+
   return (
     <group
-      position={pos}
-      rotation={[0, rotY, 0]}
+      position={mount.pos}
+      rotation={[0, mount.rotY, 0]}
       onClick={(e) => {
         e.stopPropagation();
-        onToggle(device);
+        onToggleBlind(mount.key, isOpen);
       }}
       onPointerOver={(e) => {
         e.stopPropagation();
@@ -296,22 +331,83 @@ function AnimatedCurtain({ device, room, onToggle, onHover }) {
       }}
       onPointerOut={() => onHover(false)}
     >
-      {/* Curtain rail */}
-      <mesh position={[0, 0.56, 0]}>
-        <boxGeometry args={[span + 0.18, 0.045, 0.055]} />
+      {/* Top roller cassette housing */}
+      <mesh position={[0, BLIND_TOP_Y + 0.035, 0]} castShadow>
+        <boxGeometry args={[mount.width + 0.08, 0.075, 0.075]} />
         <meshStandardMaterial color="#3f3f46" metalness={0.55} roughness={0.35} />
       </mesh>
-      {/* Left & Right linen panels */}
-      <mesh ref={leftRef} position={[-span * 0.25, 0, 0.02]} castShadow>
-        <boxGeometry args={[1, 1.08, 0.045]} />
-        <meshStandardMaterial color={device.state ? '#e7e2d8' : '#cfc7b9'} roughness={0.92} />
+      {/* Top-down roller blind fabric */}
+      <mesh ref={fabricRef} position={[0, BLIND_TOP_Y - initialDrop / 2, 0.015]} castShadow>
+        <boxGeometry args={[mount.width - 0.02, 1, 0.025]} />
+        <meshStandardMaterial color={isOpen ? '#e8e3d9' : '#d4ccc0'} roughness={0.92} />
       </mesh>
-      <mesh ref={rightRef} position={[span * 0.25, 0, 0.02]} castShadow>
-        <boxGeometry args={[1, 1.08, 0.045]} />
-        <meshStandardMaterial color={device.state ? '#e7e2d8' : '#cfc7b9'} roughness={0.92} />
+      {/* Bottom aluminum weight bar */}
+      <mesh ref={barRef} position={[0, BLIND_TOP_Y - initialDrop, 0.015]}>
+        <boxGeometry args={[mount.width - 0.01, 0.03, 0.038]} />
+        <meshStandardMaterial color="#52525b" metalness={0.6} roughness={0.35} />
       </mesh>
     </group>
   );
+}
+
+function RoomCurtains({ room, device, curtainSync }) {
+  const [hovered, setHovered] = useState(false);
+  const [localRoomBase, setLocalRoomBase] = useState({ state: true, value: 100 });
+  const [blindOverrides, setBlindOverrides] = useState({});
+
+  useEffect(() => {
+    document.body.style.cursor = hovered ? 'pointer' : 'auto';
+    return () => {
+      document.body.style.cursor = 'auto';
+    };
+  }, [hovered]);
+
+  // Clear per-window overrides whenever this room's curtain device changes
+  useEffect(() => {
+    setBlindOverrides({});
+  }, [device?.state, device?.value]);
+
+  // Sync on explicit room button or global curtain scene
+  useEffect(() => {
+    if (!curtainSync || curtainSync.nonce === 0) return;
+    if (curtainSync.roomId === room.id || curtainSync.roomId === 'ALL') {
+      setBlindOverrides({});
+      if (!device && curtainSync.roomId === 'ALL' && typeof curtainSync.globalState === 'boolean') {
+        setLocalRoomBase({ state: curtainSync.globalState, value: curtainSync.globalState ? 100 : 0 });
+      }
+    }
+  }, [curtainSync?.nonce, curtainSync?.roomId, curtainSync?.globalState, room.id, device]);
+
+  const mounts = getWindowBlindMounts(room);
+  if (mounts.length === 0) return null;
+
+  const baseState = device
+    ? { state: device.state, value: device.value ?? 100 }
+    : localRoomBase;
+
+  const handleToggleBlind = (mountKey, currentIsOpen) => {
+    setBlindOverrides((prev) => ({
+      ...prev,
+      [mountKey]: {
+        state: !currentIsOpen,
+        value: !currentIsOpen ? 100 : 0,
+      },
+    }));
+  };
+
+  return mounts.map((mount) => {
+    const eff = blindOverrides[mount.key] || baseState;
+    return (
+      <RollerBlind
+        key={mount.key}
+        mount={mount}
+        isOpen={eff.state}
+        openValue={eff.value}
+        onToggleBlind={handleToggleBlind}
+        onHover={setHovered}
+      />
+    );
+  });
 }
 
 function DeviceFixture({ device, room, onToggle }) {
@@ -510,14 +606,7 @@ function DeviceFixture({ device, room, onToggle }) {
   }
 
   if (device.type === 'curtain') {
-    return (
-      <AnimatedCurtain
-        device={device}
-        room={room}
-        onToggle={onToggle}
-        onHover={setHovered}
-      />
-    );
+    return null;
   }
 
   return null;
@@ -878,21 +967,10 @@ function RoomFurniture({ room }) {
     );
   }
 
-  if (device.type === 'curtain') {
-    return (
-      <AnimatedCurtain
-        device={device}
-        room={room}
-        onToggle={onToggle}
-        onHover={setHovered}
-      />
-    );
-  }
-
   return null;
 }
 
-function RoomUnit({ room, devices, selectedRoomId, onSelectRoom, onToggleDevice, theme }) {
+function RoomUnit({ room, devices, curtainSync, selectedRoomId, onSelectRoom, onToggleDevice, theme }) {
   const [rx, , rz] = room.position;
   const [rw, , rd] = room.size;
   const isSelected = selectedRoomId === room.id;
@@ -982,8 +1060,14 @@ function RoomUnit({ room, devices, selectedRoomId, onSelectRoom, onToggleDevice,
         <DeviceFixture key={dev.id} device={dev} room={room} onToggle={onToggleDevice} />
       ))}
 
+      <RoomCurtains
+        room={room}
+        device={devices.find((d) => d.type === 'curtain') || null}
+        curtainSync={curtainSync}
+      />
+
       {/* Minimal Architectural Floating Room Tag */}
-      <Html position={[rx, 2.25, rz]} center distanceFactor={17}>
+      <Html position={[rx, 2.25, rz]} center distanceFactor={17} zIndexRange={[10, 0]}>
         <div
           className={`room-pill-3d ${isSmokeAlarm ? 'alarm' : isSelected ? 'selected' : ''}`}
         >
@@ -1011,6 +1095,7 @@ export default function House3DScene({
   alerts,
   onClearAlerts,
   theme,
+  curtainSync,
 }) {
   const [presetKey, setPresetKey] = useState('isometric');
   const isDark = theme === 'dark';
@@ -1143,6 +1228,7 @@ export default function House3DScene({
             key={room.id}
             room={room}
             devices={devices.filter((d) => d.roomId === room.id)}
+            curtainSync={curtainSync}
             selectedRoomId={selectedRoomId}
             onSelectRoom={onSelectRoom}
             onToggleDevice={onToggleDevice}

@@ -124,6 +124,34 @@ test("Smart Home Backend E2E: REST, WebSocket, RBAC, Rule Engine & Hybrid Blockc
     "ALL_CURTAINS_OFF must close every curtain"
   );
 
+  // 4b. AWAY_MODE as GUEST must truthfully report devices left ON due to RBAC
+  await api("POST", "/api/devices/living_ac/control", { state: true, role: "RESIDENT", source: "TABLET_3D" });
+  await api("POST", "/api/devices/master_ac/control", { state: true, role: "RESIDENT", source: "TABLET_3D" });
+  await api("POST", "/api/devices/master_curtain/control", { state: true, value: 100, role: "RESIDENT", source: "TABLET_3D" });
+  await api("POST", "/api/devices/living_light/control", { state: true, value: 80, role: "RESIDENT", source: "TABLET_3D" });
+
+  const awayGuestRes = await api("POST", "/api/scenes/execute", {
+    action: "AWAY_MODE",
+    role: "GUEST",
+    source: "TABLET_3D",
+  });
+  assert.equal(awayGuestRes.status, 200);
+  assert.equal(awayGuestRes.json.ok, true);
+  assert.equal(awayGuestRes.json.partial, true);
+  assert.equal(awayGuestRes.json.doorUnlocked, true);
+  const remainingIds = awayGuestRes.json.remainingActiveDevices.map((d) => d.id);
+  const skippedIds = awayGuestRes.json.skippedDevices.map((d) => d.id);
+  assert.ok(remainingIds.includes("living_ac"), "living_ac must stay ON for GUEST");
+  assert.ok(remainingIds.includes("master_curtain"), "master_curtain must stay ON for GUEST");
+  assert.ok(!remainingIds.includes("living_light"), "living_light must be turned OFF for GUEST");
+  assert.ok(skippedIds.includes("living_ac"));
+  assert.ok(skippedIds.includes("master_curtain"));
+  assert.ok(
+    awayGuestRes.json.message.includes("Salon Klima") &&
+      awayGuestRes.json.message.includes("Giriş kapısı kilitlenemedi"),
+    `AWAY_MODE message must name remaining devices, got: ${awayGuestRes.json.message}`
+  );
+
   // 5. Smoke Anomaly Rule: smoke > 300 ppm triggers CRITICAL alert & shuts off kitchen_plug automatically
   const smokeRes = await api("POST", "/api/demo/smoke", { roomId: "kitchen" });
   assert.equal(smokeRes.status, 200);

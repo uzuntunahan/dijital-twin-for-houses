@@ -7,6 +7,7 @@ export default function VoiceCommandBar({
   supported,
   listening,
   lastTranscript,
+  errorMessage,
   voiceCommands,
   onToggleListen,
   onRunCommand,
@@ -34,8 +35,13 @@ export default function VoiceCommandBar({
               ? 'Dinleniyor, Türkçe komutunuzu söyleyin'
               : 'Sesli komut hazır'}
           </div>
-          <div className="voice-status-sub">
-            {lastTranscript
+          <div
+            className="voice-status-sub"
+            style={errorMessage && !listening ? { color: 'var(--alert-ink)', fontWeight: 600 } : undefined}
+          >
+            {errorMessage && !listening
+              ? errorMessage
+              : lastTranscript
               ? `Son algılanan: "${lastTranscript}"`
               : supported
               ? 'Elleriniz doluyken konuşabilir veya aşağıdaki kısayollara dokunabilirsiniz.'

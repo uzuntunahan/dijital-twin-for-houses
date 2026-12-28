@@ -567,7 +567,12 @@ class TwinService {
         if (!res.ok) {
           return { ok: false, message: data.message || 'Sahne çalıştırılamadı.' };
         }
-        return { ok: true, message: labels[action] || 'Sahne uygulandı.' };
+        return {
+          ok: true,
+          message: data.message || labels[action] || 'Sahne uygulandı.',
+          partial: Boolean(data.partial),
+          remainingActiveDevices: data.remainingActiveDevices || [],
+        };
       } catch (err) {
         return { ok: false, message: err.message };
       }
@@ -584,8 +589,24 @@ class TwinService {
     if (action === 'ALL_CURTAINS_ON' || action === 'ALL_CURTAINS_OFF') {
       const targetState = action === 'ALL_CURTAINS_ON';
       const curtains = this.state.devices.filter((d) => d.type === 'curtain');
+      const skipped = [];
       for (const c of curtains) {
-        await this.controlDevice(c.id, { state: targetState, value: targetState ? 100 : 0, role, source });
+        const res = await this.controlDevice(c.id, {
+          state: targetState,
+          value: targetState ? 100 : 0,
+          role,
+          source,
+        });
+        if (!res.ok) skipped.push(c.name);
+      }
+      if (skipped.length > 0) {
+        return {
+          ok: true,
+          partial: true,
+          message: targetState
+            ? `Perdeler kısmen açıldı. Yetki nedeniyle değişmeyenler: ${skipped.join(', ')}.`
+            : `Perdeler kısmen kapatıldı. Yetki nedeniyle açık kalanlar: ${skipped.join(', ')}.`,
+        };
       }
       return { ok: true, message: labels[action] };
     }
@@ -607,15 +628,48 @@ class TwinService {
     }
 
     if (action === 'AWAY_MODE') {
+      let updatedCount = 0;
       for (const d of this.state.devices) {
-        if (d.type === 'light' || d.type === 'ac' || d.type === 'curtain') {
-          await this.controlDevice(d.id, { state: false, value: 0, role, source });
+        if (d.type !== 'door_lock' && d.state) {
+          const res = await this.controlDevice(d.id, { state: false, value: 0, role, source });
+          if (res.ok) updatedCount += 1;
         }
       }
-      if (role === 'ADMIN') {
-        await this.controlDevice('entrance_lock', { state: true, role, source });
+      const lockDev = this.state.devices.find((d) => d.type === 'door_lock');
+      if (lockDev && !lockDev.state) {
+        const lockRes = await this.controlDevice(lockDev.id, { state: true, role, source });
+        if (lockRes.ok) updatedCount += 1;
       }
-      return { ok: true, message: labels.AWAY_MODE };
+
+      const remainingActiveDevices = this.state.devices
+        .filter((d) => d.type !== 'door_lock' && d.state)
+        .map((d) => ({ id: d.id, name: d.name, type: d.type, minRole: d.minRole }));
+      const doorUnlocked = this.state.devices.some((d) => d.type === 'door_lock' && !d.state);
+
+      if (remainingActiveDevices.length === 0 && !doorUnlocked) {
+        return {
+          ok: true,
+          partial: false,
+          remainingActiveDevices,
+          message: 'Evden çıkış uygulandı: Tüm cihazlar kapatıldı ve giriş kapısı kilitli.',
+        };
+      }
+
+      const parts = [];
+      if (remainingActiveDevices.length > 0) {
+        parts.push(
+          `Yetki nedeniyle açık kalanlar: ${remainingActiveDevices.map((d) => d.name).join(', ')}.`
+        );
+      }
+      if (doorUnlocked) {
+        parts.push('Giriş kapısı kilitlenemedi (Yönetici gerekli).');
+      }
+      return {
+        ok: true,
+        partial: true,
+        remainingActiveDevices,
+        message: `Evden çıkış kısmen uygulandı (${updatedCount} cihaz güncellendi). ${parts.join(' ')}`,
+      };
     }
 
     return { ok: false, message: 'Bilinmeyen sahne komutu.' };

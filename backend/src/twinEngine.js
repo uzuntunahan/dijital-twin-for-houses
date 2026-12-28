@@ -341,6 +341,10 @@ function createTwinEngine({
   }) {
     const t0 = performance.now();
     const updatedDevices = [];
+    const skippedDevices = [];
+    let remainingActiveDevices = [];
+    let doorUnlocked = false;
+    let message = null;
 
     if (action === "TOGGLE_DEVICE" && targetDeviceId) {
       const res = await controlDevice(targetDeviceId, {
@@ -366,14 +370,30 @@ function createTwinEngine({
       const targetState = action === "ALL_CURTAINS_ON";
       for (const dev of devicesById.values()) {
         if (dev.type === "curtain" && dev.state !== targetState) {
-          const res = await controlDevice(dev.id, {
-            state: targetState,
-            role,
-            actor,
-            source,
-          });
-          updatedDevices.push(res.device);
+          if ((ROLE_MAP[role] || 0) >= (ROLE_MAP[dev.minRole] || 1)) {
+            const res = await controlDevice(dev.id, {
+              state: targetState,
+              role,
+              actor,
+              source,
+            });
+            updatedDevices.push(res.device);
+          } else {
+            skippedDevices.push({
+              id: dev.id,
+              name: dev.name,
+              type: dev.type,
+              minRole: dev.minRole,
+              reason: "RBAC_DENIED",
+            });
+          }
         }
+      }
+      if (skippedDevices.length > 0) {
+        const names = skippedDevices.map((d) => d.name).join(", ");
+        message = targetState
+          ? `Perdeler kısmen açıldı. Yetki nedeniyle değişmeyenler: ${names}.`
+          : `Perdeler kısmen kapatıldı. Yetki nedeniyle açık kalanlar: ${names}.`;
       }
     } else if (action === "ALL_LIGHTS_OFF" || action === "ALL_LIGHTS_ON") {
       const targetState = action === "ALL_LIGHTS_ON";
@@ -391,24 +411,65 @@ function createTwinEngine({
     } else if (action === "AWAY_MODE") {
       for (const dev of devicesById.values()) {
         if (dev.type === "door_lock") {
-          if (!dev.state && (ROLE_MAP[role] || 0) >= ROLE_MAP.ADMIN) {
+          if (!dev.state) {
+            if ((ROLE_MAP[role] || 0) >= ROLE_MAP.ADMIN) {
+              const res = await controlDevice(dev.id, {
+                state: true,
+                role,
+                actor,
+                source,
+              });
+              updatedDevices.push(res.device);
+            } else {
+              skippedDevices.push({
+                id: dev.id,
+                name: dev.name,
+                type: dev.type,
+                minRole: dev.minRole,
+                reason: "RBAC_DENIED",
+              });
+            }
+          }
+        } else if (dev.state) {
+          if ((ROLE_MAP[role] || 0) >= (ROLE_MAP[dev.minRole] || 1)) {
             const res = await controlDevice(dev.id, {
-              state: true,
+              state: false,
               role,
               actor,
               source,
             });
             updatedDevices.push(res.device);
+          } else {
+            skippedDevices.push({
+              id: dev.id,
+              name: dev.name,
+              type: dev.type,
+              minRole: dev.minRole,
+              reason: "RBAC_DENIED",
+            });
           }
-        } else if (dev.state && (ROLE_MAP[role] || 0) >= (ROLE_MAP[dev.minRole] || 1)) {
-          const res = await controlDevice(dev.id, {
-            state: false,
-            role,
-            actor,
-            source,
-          });
-          updatedDevices.push(res.device);
         }
+      }
+
+      remainingActiveDevices = Array.from(devicesById.values())
+        .filter((d) => d.type !== "door_lock" && d.state)
+        .map((d) => ({ id: d.id, name: d.name, type: d.type, minRole: d.minRole }));
+      doorUnlocked = Array.from(devicesById.values()).some(
+        (d) => d.type === "door_lock" && !d.state
+      );
+
+      if (remainingActiveDevices.length === 0 && !doorUnlocked) {
+        message = "Evden çıkış uygulandı: Tüm cihazlar kapatıldı ve giriş kapısı kilitli.";
+      } else {
+        const parts = [];
+        if (remainingActiveDevices.length > 0) {
+          const names = remainingActiveDevices.map((d) => d.name).join(", ");
+          parts.push(`Yetki nedeniyle açık kalanlar: ${names}.`);
+        }
+        if (doorUnlocked) {
+          parts.push("Giriş kapısı kilitlenemedi (Yönetici gerekli).");
+        }
+        message = `Evden çıkış kısmen uygulandı (${updatedDevices.length} cihaz güncellendi). ${parts.join(" ")}`;
       }
     } else {
       const err = new Error(`Geçersiz sahne aksiyonu: ${action}`);
@@ -422,6 +483,11 @@ function createTwinEngine({
       action,
       source,
       updatedDevices,
+      skippedDevices,
+      remainingActiveDevices,
+      doorUnlocked,
+      partial: skippedDevices.length > 0,
+      ...(message ? { message } : {}),
       latencyMs: Number((performance.now() - t0).toFixed(1)),
     };
   }

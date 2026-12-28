@@ -42,6 +42,7 @@ export default function App() {
   const [selectedRoomId, setSelectedRoomId] = useState(null);
   const [mrOpen, setMrOpen] = useState(false);
   const [voiceOpen, setVoiceOpen] = useState(false);
+  const [curtainSync, setCurtainSync] = useState({ roomId: null, nonce: 0, globalState: null });
   const [clock, setClock] = useState(() =>
     new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
   );
@@ -53,12 +54,12 @@ export default function App() {
     document.documentElement.dataset.theme = resolvedTheme;
   }, [resolvedTheme]);
 
-  const addToast = useCallback((message, type = 'info') => {
+  const addToast = useCallback((message, type = 'info', durationMs = 3400) => {
     const id = `${Date.now()}-${Math.random()}`;
     setToasts((prev) => [...prev, { id, message, type }].slice(-4));
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3400);
+    }, durationMs);
   }, []);
 
   useEffect(() => {
@@ -114,6 +115,13 @@ export default function App() {
           : 'kapatıldı';
 
       addToast(`${device.name} ${actionText}`, 'success');
+      if (device.type === 'curtain') {
+        setCurtainSync((prev) => ({
+          roomId: device.roomId,
+          nonce: prev.nonce + 1,
+          globalState: prev.globalState,
+        }));
+      }
     },
     [addToast, role]
   );
@@ -128,6 +136,12 @@ export default function App() {
       });
       if (!res.ok) {
         addToast(res.message || 'Değer güncellenemedi.', 'error');
+      } else if (device.type === 'curtain') {
+        setCurtainSync((prev) => ({
+          roomId: device.roomId,
+          nonce: prev.nonce + 1,
+          globalState: prev.globalState,
+        }));
       }
     },
     [addToast, role]
@@ -136,7 +150,22 @@ export default function App() {
   const handleQuickScene = useCallback(
     async (action, source = 'TABLET_3D') => {
       const res = await twinService.triggerScene(action, { role, source });
-      addToast(res.message, res.ok ? 'success' : 'error');
+      if (!res.ok) {
+        addToast(res.message, 'error');
+      } else {
+        if (action === 'ALL_CURTAINS_ON' || action === 'ALL_CURTAINS_OFF' || action === 'AWAY_MODE') {
+          setCurtainSync((prev) => ({
+            roomId: 'ALL',
+            nonce: prev.nonce + 1,
+            globalState: action === 'ALL_CURTAINS_ON',
+          }));
+        }
+        if (res.partial) {
+          addToast(res.message, 'info', 5500);
+        } else {
+          addToast(res.message, 'success');
+        }
+      }
     },
     [addToast, role]
   );
@@ -356,6 +385,7 @@ export default function App() {
             addToast('Alarmlar temizlendi.', 'info');
           }}
           theme={resolvedTheme}
+          curtainSync={curtainSync}
         />
       </main>
 
@@ -397,6 +427,7 @@ export default function App() {
         supported={voice.supported}
         listening={voice.listening}
         lastTranscript={voice.lastTranscript}
+        errorMessage={voice.errorMessage}
         voiceCommands={houseConfig.voiceCommands}
         onToggleListen={voice.startListening}
         onRunCommand={handleVoiceMatched}
